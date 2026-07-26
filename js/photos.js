@@ -1,16 +1,14 @@
-const hiddenPhotoNumbers = new Set([4, 5, 6, 8, 22]);
+const requestedCategory = new URLSearchParams(window.location.search).get('category');
+const activeCategory = window.PhotoData.normalizeCategory(requestedCategory);
+const photos = window.PhotoData.getPhotos(activeCategory);
 const dockWindowSize = 5;
 
-const photos = Array.from({ length: 36 }, (_, index) => {
-  const number = String(index + 1).padStart(2, '0');
-  return {
-    src: `photos/album-${number}.jpg`,
-    title: `Photo ${number}`,
-  };
-}).filter((photo, index) => {
-  const fileName = photo.src.split('/').pop();
-  return !fileName.startsWith('n') && !hiddenPhotoNumbers.has(index + 1);
-});
+const albumSubtitle = document.getElementById('albumSubtitle');
+const categoryMeta = window.PhotoData.getCategory(activeCategory);
+
+if (albumSubtitle && categoryMeta) {
+  albumSubtitle.textContent = `${categoryMeta.label} Album`;
+}
 
 (function () {
   const gallery = document.getElementById('gallery');
@@ -41,6 +39,8 @@ const photos = Array.from({ length: 36 }, (_, index) => {
   const dock = gallery.querySelector('.dock');
   const previousButton = gallery.querySelector('.nav-button--prev');
   const nextButton = gallery.querySelector('.nav-button--next');
+  let wheelDelta = 0;
+  let wheelLocked = false;
 
   function showPhoto(index) {
     current = (index + photos.length) % photos.length;
@@ -55,20 +55,23 @@ const photos = Array.from({ length: 36 }, (_, index) => {
     renderDock();
   }
 
-  function getNearbyIndices() {
+  function getNearbyItems() {
     const visibleCount = Math.min(dockWindowSize, photos.length);
     const before = Math.floor(visibleCount / 2);
     const start = current - before;
 
     return Array.from({ length: visibleCount }, (_, offset) => {
-      return (start + offset + photos.length) % photos.length;
+      return {
+        photoIndex: (start + offset + photos.length) % photos.length,
+        slot: offset - before,
+      };
     });
   }
 
   function renderDock() {
     dock.innerHTML = '';
 
-    getNearbyIndices().forEach((photoIndex) => {
+    getNearbyItems().forEach(({ photoIndex, slot }) => {
       const photo = photos[photoIndex];
       const button = document.createElement('button');
       button.className = 'dock-item';
@@ -76,6 +79,7 @@ const photos = Array.from({ length: 36 }, (_, index) => {
       button.setAttribute('role', 'listitem');
       button.setAttribute('aria-label', `Show ${photo.title}`);
       button.setAttribute('aria-current', photoIndex === current ? 'true' : 'false');
+      button.dataset.slot = String(slot);
       button.classList.toggle('is-active', photoIndex === current);
       button.innerHTML = `<img src="${photo.src}" alt="">`;
       button.addEventListener('click', () => showPhoto(photoIndex));
@@ -84,6 +88,9 @@ const photos = Array.from({ length: 36 }, (_, index) => {
   }
 
   function move(step) {
+    dock.classList.remove('is-stepping');
+    dock.dataset.direction = step > 0 ? 'next' : 'prev';
+    window.requestAnimationFrame(() => dock.classList.add('is-stepping'));
     showPhoto(current + step);
   }
 
@@ -94,6 +101,21 @@ const photos = Array.from({ length: 36 }, (_, index) => {
     if (event.key === 'ArrowLeft') move(-1);
     if (event.key === 'ArrowRight') move(1);
   });
+
+  dock.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    wheelDelta += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+
+    if (wheelLocked || Math.abs(wheelDelta) < 24) return;
+
+    wheelLocked = true;
+    move(wheelDelta > 0 ? 1 : -1);
+    wheelDelta = 0;
+
+    window.setTimeout(() => {
+      wheelLocked = false;
+    }, 160);
+  }, { passive: false });
 
   showPhoto(0);
 })();
