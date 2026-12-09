@@ -78,3 +78,26 @@
 @media(max-width:760px){.deck-menu ol{top:auto;right:0;bottom:34px;transform:none}.chapter-steps{grid-template-columns:minmax(0,1fr);gap:10px}.chapter-steps button{min-height:0;padding:14px}.chapter-chart{padding:12px}.chapter-controls label select{font-size:16px}.chapter-chart figcaption{font-size:13px}}
 .pan-note{display:none}
 @media(max-width:760px){.pan-note{display:block;color:var(--dim-text);font-size:12px;margin:4px 0 10px}.chapter-chart #near-network svg{min-width:0}}
+/* Present one take-away and one chart (or coordinated chart group) per page. */
+.slide[hidden]{display:none!important}
+.slide-inner{padding-top:108px}
+.slide-heading{margin-bottom:20px}
+.slide-heading h2{font-size:clamp(2.5rem,4.1vw,4.3rem);line-height:1.12}
+.slide-heading .overline{margin-bottom:11px}
+.slide-subtitle{margin-top:10px;line-height:1.45}
+.one-figure{max-width:940px;margin-top:23px}
+.one-figure>.panel{padding:20px 25px}
+.one-figure .editorial-chart svg{max-width:740px;margin-left:auto;margin-right:auto}
+#questions #trend-comparison{max-width:840px}
+#questions #trend-comparison svg{width:100%}
+.chapter-details,.workbench>.papers{margin-top:16px;border:1px solid var(--line);background:var(--soft);padding:10px 14px;border-radius:6px}
+.chapter-details summary,#workbench-papers>summary{cursor:pointer;color:var(--omni-blue);font-size:14px;font-weight:650}
+.chapter-details[open] summary,#workbench-papers[open]>summary{margin-bottom:12px}
+#workbench-papers:not([open]){padding:8px 12px;border-top:1px solid var(--line)}
+.single-main{max-width:850px;margin:22px 0 0}
+.single-main svg{max-width:760px}
+.single-main figcaption{padding-top:7px}
+.single-case#stories{--accent:var(--omni-red)}
+.single-case#finding-llm{--accent:var(--omni-teal)}
+.single-case#finding-citation{--accent:var(--omni-violet)}
+@media(max-width:760px){.slide-inner{padding-top:83px}.slide-heading h2{font-size:clamp(2.05rem,7.9vw,3rem)}.chapter-details,.one-figure>.panel{padding:11px}.chapter-details[open] dl{gap:8px}.one-figure,.single-main{margin-top:15px}}
