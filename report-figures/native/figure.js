@@ -232,7 +232,6 @@
       zoom(e.deltaY>0?1.2:.83,p.x,p.y);
     },{passive:false});
     drawBox();includeLabels();
-    document.fonts?.ready.then(includeLabels);
   }
   $('zoom-in').onclick=()=>centerZoom(.75);
   $('zoom-out').onclick=()=>centerZoom(1/.75);

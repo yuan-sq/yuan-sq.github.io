@@ -263,6 +263,62 @@ window.ReportWebChart = (() => {
     });
     return {...data,width:w,height:chartHeight,nodes:[node('g',{id:'figure_1',class:'browser-rows'},g)]};
   }
+  function readableLabels(svg,host){
+    const original=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&!t.closest('.print-copy'));
+    if(!original.length)return;
+    const scope=document.getElementById('figure-note');
+    const disclosure=el('details','web-label-index');
+    disclosure.append(el('summary','','查看完整图内标签'));
+    const list=el('ul');
+    const all=[...new Set(original.map(t=>t.textContent.trim()))];
+    for(const label of all)list.append(el('li','',label));
+    disclosure.append(list);scope.append(disclosure);
+
+    const wire=(t)=>{
+      if(t.classList.contains('browser-head'))return 1;
+      if(t.classList.contains('browser-value'))return 5;
+      if(t.closest('[id^="legend"]'))return 3;
+      if(t.closest('[id^="xtick_"],[id^="ytick_"]')||t.classList.contains('browser-tick'))return 4;
+      if(t.closest('[id^="matplotlib.axis"]'))return 0;
+      return 2;
+    };
+    const prio=[...original].sort((a,b)=>wire(a)-wire(b));
+    const overlaps=(a,b)=>a.left < b.right+3 && a.right+3 > b.left && a.top < b.bottom+1 && a.bottom+1 > b.top;
+    let ticket=0;
+    function measure(){
+      ticket=0;
+      const target=parseFloat(getComputedStyle(document.querySelector('.slide-subtitle')).fontSize);
+      if(!target)return;
+      const bounds=host.getBoundingClientRect();
+      // Convert the requested CSS-pixel size to SVG units, accounting for both
+      // the viewBox zoom factor and transforms on a label's ancestor groups.
+      const candidates=[];
+      for(const t of prio){
+        t.classList.remove('web-label-collision');
+        const matrix=t.getScreenCTM();
+        if(!matrix||getComputedStyle(t).display==='none')continue;
+        const scale=Math.hypot(matrix.c,matrix.d);
+        if(!scale)continue;
+        t.style.setProperty('font-size',Math.ceil((target+.18)/scale*100)/100+'px','important');
+        candidates.push(t);
+      }
+      const kept=[];
+      const hide=[];
+      for(const t of candidates){
+        const r=t.getBoundingClientRect();
+        if(!r.width||!r.height||r.left<bounds.left+2||r.right>bounds.right-2||r.top<bounds.top+2||r.bottom>bounds.bottom-2||kept.some(k=>overlaps(r,k)))hide.push(t);
+        else kept.push(r);
+      }
+      for(const t of hide)t.classList.add('web-label-collision');
+      svg.dataset.labelSize=String(target);
+    }
+    const schedule=()=>{if(!ticket)ticket=requestAnimationFrame(measure);};
+    new ResizeObserver(schedule).observe(host);
+    new MutationObserver(schedule).observe(svg,{attributes:true,attributeFilter:['viewBox','class']});
+    window.addEventListener('resize',schedule);
+    document.fonts?.ready.then(schedule);
+    schedule();
+  }
   function fitToViewport(host){
     const card=host.closest('.report-chart'), heading=document.querySelector('.slide-heading');
     const rail=document.querySelector('.reading-rail'), note=document.getElementById('figure-note');
@@ -318,6 +374,8 @@ window.ReportWebChart = (() => {
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('web-focus'))focus.click();});
     const stage=el('div','web-stage-caption');
     const name=el('span','web-chart-type',label);stage.append(name);
+    if(id==='06')stage.append(el('span','web-narrow-axis','1990–1994 → 2020–2025'));
+    if(id==='14')stage.append(el('span','web-narrow-axis','施引主题 → 被引主题'));
     host.before(stage);
     if(family==='network'){
       const soften=btn('弱化连线',()=>{
@@ -377,6 +435,7 @@ window.ReportWebChart = (() => {
       stage.after(opts);
       document.getElementById('reset').addEventListener('click',()=>{for(const b of opts.children)b.setAttribute('aria-pressed',String(b===all));});
     }
+    readableLabels(svg,host);
     fitToViewport(host);
     return {selection(summary,mark){
       status.textContent=summary||'未选中标记';status.title=summary||'';clear.hidden=!summary;
