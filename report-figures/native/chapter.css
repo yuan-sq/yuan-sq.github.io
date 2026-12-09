@@ -53,3 +53,6 @@
 @media(max-width:760px){.reading-page .slide-inner{padding-top:80px;padding-bottom:92px}.reading-page .slide-heading{margin-bottom:16px}.chapter-layout{grid-template-columns:minmax(0,1fr)}.chart{height:clamp(246px,77vw,440px)}.chapter-layout .report-chart{padding:11px 9px}.report-chart figcaption{gap:5px;font-size:12px}.chart-toolbar select,.mark-search input{font-size:16px}.keyboard-nav .nav-arrow{width:30px;height:30px}.chapter-next{margin-top:13px}}
 .chart svg[data-focus] [data-samples="point"].focus-group use[style*="0.001"],.chart svg [data-samples="point"] use.is-picked[style*="0.001"]{fill-opacity:.9!important;stroke-opacity:.65!important}
 @media(prefers-reduced-motion:reduce){.chart svg [data-mark]{transition:none!important}}
+
+/* Reading order follows the assignment; report figure numbers stay fixed. */
+.chapter-book .deck-menu .deck-group{font-weight:700;white-space:normal;line-height:1.35;border-top:1px solid var(--line);margin:5px 4px 3px;padding:7px 4px 2px;color:var(--ink-2)}
