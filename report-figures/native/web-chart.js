@@ -323,7 +323,7 @@ window.ReportWebChart = (() => {
   }
   function fitToViewport(host){
     const card=host.closest('.report-chart'), heading=document.querySelector('.slide-heading');
-    const rail=document.querySelector('.reading-rail'), note=document.getElementById('figure-note');
+    const rail=document.querySelector('.reading-rail');
     const layout=card.parentElement, after=document.querySelector('.chapter-next');
     let ticket=0;
     function measure(){
@@ -356,7 +356,6 @@ window.ReportWebChart = (() => {
     window.addEventListener('resize',schedule);
     document.fonts?.ready.then(schedule);
     new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
-    new MutationObserver(schedule).observe(note,{attributes:true,attributeFilter:['hidden']});
     measure();
   }
   function setup(svg,data,api){
@@ -365,15 +364,6 @@ window.ReportWebChart = (() => {
     styleMarks(svg,data,id,family);
     const matrix=family==='matrix'?(data.matrix||thickenMatrix(svg,data,id)):null;
     const status=el('span','web-selected','未选中标记');status.setAttribute('aria-live','polite');
-    const focus=btn('专注看图',()=>{
-      const focused=document.body.classList.toggle('web-focus');
-      focus.textContent=focused?'退出专注':'专注看图';
-      focus.setAttribute('aria-pressed',String(focused));
-      if(focused)host.closest('.report-chart').scrollIntoView({block:'start'});
-    });
-    focus.setAttribute('aria-pressed','false');
-    document.getElementById('read-note').before(focus);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('web-focus'))focus.click();});
     const stage=el('div','web-stage-caption');
     const name=el('span','web-chart-type',label);stage.append(name);
     if(id==='06')stage.append(el('span','web-narrow-axis','1990–1994 → 2020–2025'));
@@ -395,7 +385,7 @@ window.ReportWebChart = (() => {
     const clear=btn('清除',()=>api.clear(),'web-clear');clear.hidden=true;footer.append(clear);
     host.after(footer);
     const legend=makeLegend(svg,data,id,summary=>{
-      document.getElementById('mark-mode').value='group';api.pick(summary,false);
+      api.pick(summary,false,'group');
     });
     if(legend){
       const legendTitle=el('span','web-legend-title',legend.childElementCount>8?'主题图例 · 可横向滚动':'可点选图例');

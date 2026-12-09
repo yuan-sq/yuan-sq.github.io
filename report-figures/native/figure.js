@@ -6,13 +6,8 @@
   const tags = new Set(['g','defs','path','text','use','clipPath','rect','circle','line','polygon','polyline','style','linearGradient','stop']);
   const attr = /^[A-Za-z][A-Za-z0-9-]*$/;
   let svg, data, selected, box, base, drag, ui, moved = false;
-  const kind=document.body.dataset.kind,mode=$('mark-mode'),search=$('mark-query'),res=$('search-results');
+  const kind=document.body.dataset.kind,search=$('mark-query'),res=$('search-results');
   const index=[];
-  $('read-note').onclick = () => {
-    const panel = $('figure-note');
-    panel.hidden = !panel.hidden;
-    $('read-note').setAttribute('aria-expanded', String(!panel.hidden));
-  };
   function render([name, attrs, children]) {
     if (!tags.has(name)) throw Error('Unexpected SVG primitive: '+name);
     const el = document.createElementNS(ns,name);
@@ -43,9 +38,6 @@
   function drawBox() {
     svg.setAttribute('viewBox',box.join(' '));
     svg.classList.toggle('is-zoomed',box[2] < base[2]-.001);
-    $('zoom-out').disabled=box[2]>=base[2]-.001;
-    $('zoom-in').disabled=box[2]<=base[2]/8+.001;
-    $('reset').disabled=$('zoom-out').disabled && !selected;
   }
   function transform(x,y) {
     const mat=svg.getScreenCTM();
@@ -62,7 +54,6 @@
     const px=(cx-x)/w,py=(cy-y)/h; const nw=base[2]*scale,nh=base[3]*scale;
     box=[cx-px*nw,cy-py*nh,nw,nh];fit();drawBox();
   }
-  function centerZoom(amount) { if(box)zoom(amount,box[0]+box[2]/2,box[1]+box[3]/2); }
   function hideTip(){tip.hidden=true;}
   function markOf(e) {
     const mark=e.target.closest?.('[data-mark]');
@@ -97,11 +88,11 @@
     const marks=[...svg.querySelectorAll('[data-mark]')];
     marks.forEach(m=>m.classList.remove('focus-group'));
     svg.removeAttribute('data-focus');
-    if(!selected||mode.value==='single')return;
+    if(!selected||selected.highlight==='single')return;
     const baseName=data.marks[selected.mark.dataset.mark]?.[0]||selected.summary;
     let matches=[];
     if(kind==='matrix'){
-      const i=mode.value==='row'?0:1;
+      const i=selected.highlight==='row'?0:1;
       const target=matrixAxes(baseName)[i];
       matches=marks.filter(m=>matrixAxes(data.marks[m.dataset.mark][0])[i]===target);
     }else if(kind==='network'){
@@ -113,13 +104,13 @@
       });
     }else matches=marks.filter(m=>data.marks[m.dataset.mark][0]===baseName);
     if(!matches.includes(selected.mark))matches.push(selected.mark);
-    matches.forEach(m=>m.classList.add('focus-group'));svg.dataset.focus=mode.value;
+    matches.forEach(m=>m.classList.add('focus-group'));svg.dataset.focus=selected.highlight;
   }
-  function pick(match,toggle=true){
+  function pick(match,toggle=true,highlight='single'){
     if(!match){clear();return;}
     const [summary,node,mark]=match;
     if(toggle&&selected?.node===node && selected?.summary===summary){clear();return;}
-    clear(); selected={node,summary,mark}; node.classList.add('is-picked');
+    clear(); selected={node,summary,mark,highlight}; node.classList.add('is-picked');
     ui?.selection(summary,mark); $('picked-text').textContent=summary; $('picked').hidden=false; $('no-pick').hidden=true;
     const reverse=$('reverse-cell');
     if(reverse){const [a,b]=matrixAxes(summary);reverse.hidden=!(a&&b&&a!==b);}
@@ -130,7 +121,6 @@
     const match=index.find(item=>{const [x,y]=matrixAxes(item[0]);return x===b&&y===a;});
     if(match)pick(match,false);
   };
-  mode.onchange=focusMarks;
   function refreshSearch(){
     const q=search.value.trim().toLocaleLowerCase();
     res.replaceChildren();res.hidden=!q;if(!q)return;
@@ -233,12 +223,9 @@
     },{passive:false});
     drawBox();includeLabels();
   }
-  $('zoom-in').onclick=()=>centerZoom(.75);
-  $('zoom-out').onclick=()=>centerZoom(1/.75);
   $('clear-pick').onclick=clear;
-  $('reset').onclick=()=>{if(!svg)return;box=[...base];clear();hideTip();drawBox();};
   document.addEventListener('keydown', e => {
-    if(e.key==='Escape'){clear();hideTip();res.hidden=true;}
+    if(e.key==='Escape'){if(svg)box=[...base];clear();hideTip();res.hidden=true;}
   });
   async function init() {
     const zipped=typeof DecompressionStream==="function";
