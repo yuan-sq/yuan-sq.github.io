@@ -5,7 +5,7 @@
   const ns = 'http://www.w3.org/2000/svg';
   const tags = new Set(['g','defs','path','text','use','clipPath','rect','circle','line','polygon','polyline','style','linearGradient','stop']);
   const attr = /^[A-Za-z][A-Za-z0-9-]*$/;
-  let svg, data, selected, box, base, drag, moved = false;
+  let svg, data, selected, box, base, drag, ui, moved = false;
   const kind=document.body.dataset.kind,mode=$('mark-mode'),search=$('mark-query'),res=$('search-results');
   const index=[];
   $('read-note').onclick = () => {
@@ -81,7 +81,7 @@
   }
   function clear() {
     if(selected) selected.node.classList.remove('is-picked');
-    selected=null; $('picked').hidden=true; if($('no-pick'))$('no-pick').hidden=false;
+    selected=null; ui?.selection(); $('picked').hidden=true; if($('no-pick'))$('no-pick').hidden=false;
     focusMarks(); if(svg)drawBox();
   }
   let lastTouch=-Infinity;
@@ -120,7 +120,7 @@
     const [summary,node,mark]=match;
     if(toggle&&selected?.node===node && selected?.summary===summary){clear();return;}
     clear(); selected={node,summary,mark}; node.classList.add('is-picked');
-    $('picked-text').textContent=summary; $('picked').hidden=false; $('no-pick').hidden=true;
+    ui?.selection(summary,mark); $('picked-text').textContent=summary; $('picked').hidden=false; $('no-pick').hidden=true;
     const reverse=$('reverse-cell');
     if(reverse){const [a,b]=matrixAxes(summary);reverse.hidden=!(a&&b&&a!==b);}
     focusMarks();drawBox();
@@ -158,6 +158,7 @@
   }
   function start() {
     host.replaceChildren(svg);
+    ui = window.ReportWebChart?.setup(svg,data,{clear,pick,frame(next){box=next;drawBox();hideTip();}});
     for(const m of svg.querySelectorAll('[data-mark]')){
       const [name,rows]=data.marks[m.dataset.mark];
       index.push([name,m,m]);
@@ -234,6 +235,9 @@
         : JSON.parse(new TextDecoder().decode(bytes));
     } else data=await response.json();
     if(data.version!==1||!data.width||!data.height)throw Error('Invalid chart data');
+    if(document.body.dataset.figure==='18')for(const mark of Object.values(data.marks))mark[0]=mark[0].replace(/合著 ([\d.]+) 次/,'边权重 $1');
+    if(window.ReportWebChart)data=window.ReportWebChart.layout(data,document.body.dataset.figure);
+    host.style.setProperty('--scene-ratio',data.width+' / '+data.height);
     base=[0,0,data.width,data.height];box=[...base];
     svg=document.createElementNS(ns,'svg');
     svg.setAttribute('role','img');
