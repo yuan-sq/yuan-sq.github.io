@@ -1,22 +1,27 @@
-<!doctype html>
-<html lang="zh-CN"><head>
+<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="IEEE VIS 1990–2025 文献交互图谱：从主题流变到引用关系。">
-<title>VIS Atlas · 流变与脉络</title><link rel="stylesheet" href="./vis26271/style.css"><script defer src="./vis26271/app.js"></script>
-</head><body>
-<a class="skip" href="#explore">跳转到交互图谱</a>
-<header class="top"><div class="wrap nav"><a class="brand" href="#overview"><span aria-hidden="true">◈</span> VIS / ATLAS</a><nav aria-label="页面导航"><a href="#explore">图谱</a><a href="#stories">发现</a><a href="#evidence">证据</a><a href="#method">方法</a><a href="./personal.html">原个人主页</a></nav><span class="badge">ARCHIVE / 01</span></div></header>
-<main id="overview"><section class="wrap hero">
-<div class="hero-copy"><p class="eyebrow"><span></span> A FIELD IN MOTION / 1990—2025</p><h1>看见可视化<br><em>如何演化。</em></h1>
-<p class="lead">IEEE VIS 文献交互图谱。沿时间找到主题的起落，在语义空间里比较研究邻域，再沿引用追踪想法从哪里来。</p>
-<a class="cta" href="#explore">探索图谱 <span aria-hidden="true">↘</span></a>
-</div><div class="hero-art" aria-hidden="true"><canvas id="hero-map"></canvas><span class="art-top">FIG. 00 · SEMANTIC FIELD</span><span class="art-bottom">UMAP / ALL PAPERS / 36 YEARS</span></div>
-</section><div class="wrap stats" aria-label="数据规模"><div><b id="stat-papers">—</b><span>收录论文 / PAPERS</span></div><div><b id="stat-years">—</b><span>年度跨度 / YEARS</span></div><div><b id="stat-topics">—</b><span>语义主题 / TOPICS</span></div><div><b id="stat-edges">—</b><span>内部引用 / EDGES</span></div></div>
-<section class="wrap explorer" id="explore"><header class="section-heading"><p class="eyebrow"><span></span> 01 / EXPLORER</p><h2>沿三条线索探索</h2><p>年份、主题与会场筛选同时更新三个视图。挑一个年份看语义地图，或从引用矩阵跳到具体论文。</p></header>
+<meta name="description" content="IEEE VIS 文献数据集的可视分析：主题、合作与引用的课程交互图谱。">
+<title>IEEE VIS · 文献数据集的可视分析</title><link rel="stylesheet" href="./vis26271/style.css"><script defer src="./vis26271/app.js"></script>
+</head><body><a class="skip" href="#explore">跳转到交互图谱</a>
+<header class="academic-header"><a class="header-title" href="#overview">IEEE <em>VIS</em></a><nav aria-label="章节导航">
+<a href="#overview">概览</a><a href="#method">方法</a><a href="#explore">图谱</a><a href="#questions">主题</a><a href="#teams">合作</a><a href="#bridges">引用</a><a href="#stories">发现</a><a href="#closing">总结</a>
+</nav><a class="header-paper" href="/personal.html">原个人主页 ↗</a></header>
+<aside class="keyboard-nav" aria-label="翻页导航"><button id="prev-slide" type="button" aria-label="上一页">↑</button><span><b id="page-current">01</b> / <span id="page-total">08</span></span><button id="next-slide" type="button" aria-label="下一页">↓</button><small aria-hidden="true">↑ ↓</small></aside>
+<main class="academic-site"><section id="overview" class="slide hero-slide" data-slide-index="0"><div class="slide-inner hero-inner">
+<div class="hero-copy"><p class="overline">可视语言与信息可视化 / 26271 · 综合项目</p>
+<h1 aria-label="IEEE VIS"><span class="hero-word" aria-hidden="true"><i>I</i><i>E</i><i>E</i><i>E</i></span><span class="hero-word" aria-hidden="true"><i>V</i><i>I</i><i>S</i></span></h1>
+<p class="hero-kicker">文献数据集的可视分析</p>
+<p class="lead">从研究主题的兴衰，到合作团队的专长，再沿引用追踪跨主题的桥梁。</p>
+<p class="actions"><a class="action primary" href="#explore">探索交互图谱 ↘</a><a class="action" href="#method">数据与方法</a></p>
+<div class="stats" aria-label="数据规模"><div><b id="stat-papers">—</b><span>收录论文 / PAPERS</span></div><div><b id="stat-years">—</b><span>年度跨度 / YEARS</span></div><div><b id="stat-topics">—</b><span>语义主题 / TOPICS</span></div><div><b id="stat-edges">—</b><span>内部引用 / EDGES</span></div></div></div><figure class="hero-figure"><div class="hero-art"><canvas id="hero-map" role="img" aria-label="IEEE VIS 论文的主题语义投影"></canvas></div><figcaption>图 01 · 1990–2025 年论文的二维语义投影，颜色区分主题。</figcaption></figure>
+</div></section><section class="slide" id="method" data-slide-index="1"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">02 / DATA & METHOD</p><h2>From papers<br><em>to evidence.</em></h2><p class="slide-subtitle">数据与分析口径：课程指定 VisPubs 用作对照，更新的 IEEE VIS 语料用于主分析。</p></header>
+<div class="pipeline" aria-label="分析流程"><div><b>01</b> 对齐书目与 DOI</div><div><b>02</b> 表征、降维与聚类</div><div><b>03</b> 构建合作及引用关系</div><div><b>04</b> 联动查证</div></div><dl><div><dt>语料范围</dt><dd>主分析集为 1990–2025 年的 4,008 篇文献。会场标签沿用底表；不是 IEEE VIS 的全量普查。课程提供的 VisPubs 比较底表覆盖 1986–2024、5,823 行（含 EuroVis、CHI），与主语料有 3,876 个归一化 DOI 重合；此站三张联动图不混用这两个底表。保留主语料主题标签、不重新聚类，交集中的体渲染份额从 1990–2000 年的 135/814（16.58%）下降至 2021–2024 年的 8/485（1.65%）；主语料同期为 135/815 → 8/485。2025 年的覆盖或引用观察窗口可能仍较短。</dd></div><div><dt>语义与投影</dt><dd>标题、摘要和作者关键词经 Qwen3-Embedding 编码，缺摘要时使用其余字段；UMAP 二维仅用于展示，HDBSCAN 在 10 维表示上聚类。1,153 篇未归类论文按中性灰绘制。点距不等于精确语义差异。</dd></div><div><dt>知识网络</dt><dd>一条边代表同一语料内的一次论文间引用（引用论文 → 被引论文）。时间和会场筛选作用于引用方；被引方可来自其他年份和会场。选择一个主题时保留该主题作为任意一端的关系。</dd></div><div><dt>可复现性</dt><dd>浏览器只读取书目信息、二维坐标、主题和引用边；未发布原始工作簿、摘要或嵌入向量。点位与论文按原报告工件的行及 DOI 校验。数据源版本见页尾。</dd></div></dl><section class="method-notes" aria-labelledby="encoding"><h3 id="encoding">为什么这样画</h3><dl><div><dt>主题地图：二维位置与分类色</dt><dd>位置来自 UMAP，用于发现邻近论文；颜色区分离散主题，灰色是未归类。不会把色彩或点距解读成主题大小与因果。</dd></div><div><dt>年度轨迹：共同时间轴、数量与份额</dt><dd>年份按横向位置排列；图谱用柱高比较篇数，主题章节在同一纵轴上用折线比较占比，避免总体发文量影响判断。</dd></div><div><dt>引用矩阵：方向和强弱分开</dt><dd>行是引用方，列是被引方；用深浅显示对数强度，同时标注精确条数，便于对照 A→B 与 B→A，不用密集连线。</dd></div><div><dt>合作社区：对齐的条长</dt><dd>比较团队内主题分布时，用条长和数字表示已归类论文占比，而不是拿各团队不同的总人数作分母。</dd></div></dl><p class="actions"><button id="sources-download" type="button" class="action">下载逐篇来源索引（CSV）</button></p><p class="caption">逐篇保留来源工作簿、表名、发布版本和 DOI；未公开原始工作簿。与 VisPubs、VitaLITy 的书目或语义检索相比，本项目突出从年份与主题筛选定向引用，再落到具体书目。</p></section></div></section><section class="slide" id="explore" data-slide-index="2"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">03 / LINKED EXPLORER</p><h2>Three views. <em>One selection.</em></h2><p class="slide-subtitle">同一筛选状态连接主题地图、年度轨迹、引用矩阵与文献观察窗。点击年份或矩阵单元可定位证据。</p></header>
 <form class="filters" onsubmit="return false" aria-label="全局筛选">
 <label>起始年<select id="start"></select></label><label>结束年<select id="end"></select></label><label>主题<select id="topic"></select></label><label>会场标签<select id="venue"></select></label><button type="button" id="reset">↺ 重置</button>
 </form><p id="status" class="status" aria-live="polite">正在加载文献图谱…</p>
-<div class="primary-grid">
+<div class="workbench"><div class="primary-grid">
 <article class="panel"><header><span class="index">01</span><div><h3>主题语义地图</h3><p>每点一篇论文；点击点查看书目，点击主题图例筛选。</p></div></header>
 <div class="plot map-frame"><canvas id="atlas" aria-label="论文语义坐标散点图" role="img"></canvas><span class="axis-y">UMAP 2</span><span class="axis-x">UMAP 1</span><output id="map-tip" hidden></output></div><div id="topic-key" class="topic-key" aria-label="主题图例"></div></article>
 <article class="panel"><header><span class="index">02</span><div><h3>年度主题轨迹</h3><p>柱高为年度论文数。点击某年聚焦，再点一次返回。</p></div></header><div id="timeline" class="timeline"></div><p class="caption" id="timeline-caption"></p></article>
@@ -26,20 +31,22 @@
 <div class="matrix-bar"><p id="matrix-scope" class="caption"></p><button id="matrix-all" type="button" aria-expanded="false">全部主题</button></div>
 <div id="matrix" class="matrix" tabindex="0" aria-label="可滚动的主题引用矩阵"></div></article>
 <article class="panel papers"><header><span class="index">↗</span><div><h3>文献观察窗</h3><p>按标题或 DOI 查找；点击地图或矩阵可联动定位。</p></div></header><div id="paper-detail" hidden></div><label class="search">搜索当前结果<input type="search" id="query" placeholder="例如: volume rendering"></label><div id="paper-list"></div><button type="button" id="more" hidden>显示更多</button></article>
-</div>
-</section><section id="stories" class="wrap stories"><header class="section-heading"><p class="eyebrow"><span></span> 02 / NOTES FROM THE ATLAS</p><h2>三条可复查的发现</h2><p>点击卡片把图谱切到对应证据。结论只针对本数据集。</p></header>
-<div class="story-grid">
-<button class="story" data-story="volume"><span>01 / SHIFT</span><strong>体渲染的相对份额下降</strong><b>16.56% → 2.60%</b><small>1990–2000：135/815；2021–2025：16/616。打开体渲染轨迹，横向比较不同年度窗口。 ↗</small></button>
-<button class="story" data-story="llm"><span>02 / EMERGENCE</span><strong>LLM 主题集中在近年</strong><b>38 / 45</b><small>语义簇 23 共 45 篇，其中 38 篇落在 2021–2025。不是按关键词构造的论文清单。 ↗</small></button>
+</div></div>
+</div></section><section class="slide" id="questions" data-slide-index="3"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">04 / TRACKING TOPICS · Q1</p><h2>What rises,<br><em>what recedes?</em></h2><p class="slide-subtitle">研究主题怎样随年份兴起、合并和衰落？用论文份额避免把总体发文量的变化误读为主题兴衰。</p></header>
+<div class="question-grid"><figure class="panel compare-figure"><header><span class="index">Q1</span><div><h3>代表性主题的年度份额</h3><p>全语料每年该主题论文占比；点击图例进入联动图谱。</p></div></header><div id="trend-comparison"></div><div id="compare-key" class="topic-key"></div></figure><article class="panel"><header><span class="index">A</span><div><h3>主题融合与分化</h3><p>相邻时期的簇质心匹配线索，不等于历史因果。</p></div></header><label class="search">匹配类型<select id="event-type"><option>分化</option><option>融合</option><option>全部</option></select></label><div id="event-list" class="evidence-scroll"></div></article>
+</div></div></section><section class="slide" id="teams" data-slide-index="4"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">05 / COLLABORATION · Q2</p><h2>Who works<br><em>on what?</em></h2><p class="slide-subtitle">合作网络中有哪些核心团队？不同团队的研究主题是否分化？社区是共同署名关系的聚类，不等同于课题组名册。</p></header>
+<div class="question-grid"><div><p class="annotation">对照社区 0 与社区 10：前者在等值面、网格与几何处理中有 33 篇，占其 100 篇已分主题论文的 33%；在右侧切换社区，可查看各自最常见的主题。</p><div id="team-compare" class="mini-comparison"></div></div><article class="panel"><header><span class="index">B</span><div><h3>核心合作社区</h3><p>按作者人数显示前 12 个 Louvain 社区，查看已分主题论文的分布。</p></div></header><label class="search">选择社区<select id="team"></select></label><p id="team-meta" class="caption"></p><div id="team-list" class="evidence-scroll"></div></article>
+</div></div></section><section class="slide" id="bridges" data-slide-index="5"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">06 / KNOWLEDGE FLOW · Q3</p><h2>Which papers<br><em>build bridges?</em></h2><p class="slide-subtitle">在引用关系中，哪些论文起到了连接不同主题的“桥梁”作用？桥梁分数是选读线索，不等于论文的学术影响力。</p></header>
+<div class="question-grid"><div><div class="flow"><b>89</b><div>LLM → InfoVis 交互与评估<br>反向：6 条</div></div><p class="annotation">这里统计的是语料内、有方向的论文对。正向与反向分别计数；点击查看正向引用所对应的论文。</p><button class="action primary" data-story="citation" type="button">在引用矩阵验证 ↗</button></div><article class="panel"><header><span class="index">C</span><div><h3>跨主题桥梁论文</h3><p>按原分析的综合桥梁分数排序。点击论文定位到语义图。</p></div></header><div id="bridge-list" class="evidence-scroll"></div></article>
+</div></div></section><section class="slide" id="stories" data-slide-index="6"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">07 / ADDITIONAL QUESTION</p><h2>New topics,<br><em>uneven growth.</em></h2><p class="slide-subtitle">补充问题：LLM 与自然语言接口何时形成清晰的主题？与早期体渲染的份额变化并置，观察主题兴衰的不同形态。</p></header>
+<p class="annotation">复查路径：先单击一个发现定位主题或引用方向，再调整年限或打开矩阵反向单元，最后在文献观察窗查看对应论文。</p><div class="story-grid">
+<button class="story" data-story="volume"><span>01 / SHIFT</span><strong>体渲染的相对份额下降</strong><b>16.56% → 2.60%</b><small>点此进入 1990–2000：135/815，再把年份改为 2021–2025：16/616。读取年度轨迹分子及分母。 ↗</small></button>
+<button class="story" data-story="llm"><span>02 / EMERGENCE</span><strong>LLM 主题集中在近年</strong><b>38 / 45</b><small>点击进入 2021–2025 年；将起始年改回 1990，对照 38 篇和全期 45 篇。不是关键词命中数。 ↗</small></button>
 <button class="story" data-story="citation"><span>03 / KNOWLEDGE FLOW</span><strong>引用方向并不对称</strong><b>89 ↔ 6</b><small>LLM 主题指向 InfoVis 交互与评估的内部引用为 89 条；反向仅 6 条。不能由此推断跨主题影响力。 ↗</small></button>
-</div></section>
-<section id="evidence" class="wrap evidence"><header class="section-heading"><p class="eyebrow"><span></span> 03 / EVIDENCE LEDGER</p><h2>分化、协作与桥梁</h2><p>补充查证原报告中的聚类结构。以下是全语料汇总；点击对应主题或论文回到联动图谱。</p></header>
-<div class="evidence-grid">
-<article class="panel"><header><span class="index">A</span><div><h3>主题融合与分化</h3><p>相邻时期的簇质心匹配线索，不等于历史因果。</p></div></header><label class="search">匹配类型<select id="event-type"><option>分化</option><option>融合</option><option>全部</option></select></label><div id="event-list" class="evidence-scroll"></div></article>
-<article class="panel"><header><span class="index">B</span><div><h3>核心合作社区</h3><p>按作者人数显示前 12 个 Louvain 社区，查看已分主题论文的分布。</p></div></header><label class="search">选择社区<select id="team"></select></label><p id="team-meta" class="caption"></p><div id="team-list" class="evidence-scroll"></div></article>
-<article class="panel"><header><span class="index">C</span><div><h3>跨主题桥梁论文</h3><p>按原分析的综合桥梁分数排序。点击论文定位到语义图。</p></div></header><div id="bridge-list" class="evidence-scroll"></div></article>
-</div></section>
-<section id="method" class="wrap method"><div class="section-heading"><p class="eyebrow"><span></span> 04 / METHODOLOGY</p><h2>如何读这张图</h2></div>
-<dl><div><dt>语料范围</dt><dd>主分析集为 1990–2025 年的 4,008 篇文献。会场标签沿用底表；不是 IEEE VIS 的全量普查。课程提供的 VisPubs 比较底表覆盖 1986–2024、5,823 行（含 EuroVis、CHI），与主语料有 3,876 个归一化 DOI 重合；此站三张联动图不混用这两个底表。保留主语料主题标签、不重新聚类，交集中的体渲染份额从 1990–2000 年的 135/814（16.58%）下降至 2021–2024 年的 8/485（1.65%）；主语料同期为 135/815 → 8/485。2025 年的覆盖或引用观察窗口可能仍较短。</dd></div><div><dt>语义与投影</dt><dd>标题、摘要和作者关键词经 Qwen3-Embedding 编码，缺摘要时使用其余字段；UMAP 二维仅用于展示，HDBSCAN 在 10 维表示上聚类。1,153 篇未归类论文按中性灰绘制。点距不等于精确语义差异。</dd></div><div><dt>知识网络</dt><dd>一条边代表同一语料内的一次论文间引用（引用论文 → 被引论文）。时间和会场筛选作用于引用方；被引方可来自其他年份和会场。选择一个主题时保留该主题作为任意一端的关系。</dd></div><div><dt>可复现性</dt><dd>浏览器只读取书目信息、二维坐标、主题和引用边；未发布原始工作簿、摘要或嵌入向量。点位与论文按原报告工件的行及 DOI 校验。数据源版本见页尾。</dd></div></dl></section>
-</main><footer class="wrap footer"><a class="brand" href="#overview"><span aria-hidden="true">◈</span> VIS / ATLAS</a><span>信息可视化 · 课程综合项目</span><code id="revision"></code></footer>
-</body></html>
+</div></div></section><section class="slide" id="closing" data-slide-index="7"><div class="slide-inner">
+<header class="slide-heading"><p class="overline">08 / CONCLUSIONS</p><h2>A field<br><em>in motion.</em></h2><p class="slide-subtitle">以时间发现变化，以合作关系比较团队，再用引用返回具体论文。每个结论都能回到相应视图检查。</p></header>
+<div class="closing-grid"><div><b>16.56% → 2.60%</b><p>体渲染在两个窗口的论文份额下降。</p></div><div><b>38 / 45</b><p>LLM 主题的 45 篇中，38 篇来自 2021–2025 年。</p></div><div><b>89 / 6</b><p>LLM↔InfoVis 主题引用显示方向差异。</p></div></div><p class="annotation">局限：主题簇会依建模选择而改变；较新论文的引用观察窗口更短；分化和合并只表示跨期匹配线索。</p><p class="actions"><a class="action primary" href="#overview">回到封面 ↑</a><a class="action" href="#explore">重新探索</a></p><footer><span>天津大学 · 可视语言与信息可视化</span><code id="revision"></code></footer></div></section></main></body></html>
