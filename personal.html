@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Photography by Yuan Shengqi — landscape, city, and people.">
+    <title>Yuan Shengqi | Photography</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="home" data-home>
+        <aside class="sidebar">
+            <h1 class="site-name">Yuan Shengqi</h1>
+
+            <nav class="site-nav" aria-label="Main navigation">
+                <section class="nav-group" aria-labelledby="photographyHeading">
+                    <h2 id="photographyHeading" class="nav-title">Photography</h2>
+                    <ul class="nav-list">
+                        <li>
+                            <button class="category-button is-active" type="button" data-category="landscape" aria-pressed="true">Landscape</button>
+                        </li>
+                        <li>
+                            <button class="category-button" type="button" data-category="city" aria-pressed="false">City</button>
+                        </li>
+                        <li>
+                            <button class="category-button" type="button" data-category="people" aria-pressed="false">People</button>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="nav-group" aria-labelledby="infoHeading">
+                    <h2 id="infoHeading" class="nav-title">Info</h2>
+                    <ul class="nav-list">
+                        <li><a class="nav-link" href="notes/notes.html">Notes</a></li>
+                    </ul>
+                </section>
+            </nav>
+
+        </aside>
+
+        <section class="visual" aria-live="polite">
+            <a id="heroLink" class="hero-link" href="photos.html?category=landscape" aria-label="Open the Landscape album">
+                <img
+                    id="heroImage"
+                    class="hero-image"
+                    src="photos/album-32.jpg"
+                    alt="Landscape collection cover"
+                    width="2505"
+                    height="1670"
+                    fetchpriority="high"
+                >
+            </a>
+            <p class="photo-caption">
+                <span id="categoryLabel">Landscape</span>
+            </p>
+        </section>
+    </main>
+
+    <script src="js/photo-data.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>
