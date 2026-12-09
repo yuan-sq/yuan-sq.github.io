@@ -40,3 +40,9 @@
 .chapter-book .chart svg:not([data-label-size]) text{visibility:hidden}
 .chapter-book .web-narrow-axis{display:none;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.chapter-book .web-narrow-axis{display:inline}}
+.chapter-book .hero-figure,
+.chapter-book .hero-art,
+.chapter-book figure > img,
+.chapter-book figure > canvas{
+  border:0;box-shadow:none;background:transparent;border-radius:0;
+}

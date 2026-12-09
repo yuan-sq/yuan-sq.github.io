@@ -287,10 +287,10 @@ window.ReportWebChart = (() => {
     let ticket=0;
     function measure(){
       ticket=0;
-      const target=parseFloat(getComputedStyle(document.querySelector('.slide-subtitle')).fontSize);
+      const target=parseFloat(getComputedStyle(document.body).fontSize);
       if(!target)return;
       const bounds=host.getBoundingClientRect();
-      // Convert the requested CSS-pixel size to SVG units, accounting for both
+      // Convert the established reading size to SVG units, accounting for both
       // the viewBox zoom factor and transforms on a label's ancestor groups.
       const candidates=[];
       for(const t of prio){

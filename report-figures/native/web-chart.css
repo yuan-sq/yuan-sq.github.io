@@ -1,4 +1,4 @@
-@import url("reader-type.css?v=1");
+@import url("reader-type.css?v=2");
 /* An editorial web surface for the 23 report figures, scoped away from the cover. */
 .reading-page .report-chart{--plot-ink:#132a45;--plot-soft:#f2f7fd;--plot-rule:#d8e4f1;--plot-blue:#235681;padding:16px 17px 13px}
 .reading-page .plot-heading h3{color:var(--plot-ink)}
@@ -79,8 +79,8 @@
 .reading-page .slide-inner{padding-top:calc(var(--head) + clamp(14px,2.6vh,30px));padding-bottom:30px}
 .reading-page .slide-heading{margin-bottom:clamp(10px,1.9vh,19px)}
 .reading-page .slide-heading .overline{margin-bottom:6px}
-.reading-page .slide-heading h2{font-size:clamp(2.1rem,min(4.1vw,6.35vh),3.65rem);line-height:1.06}
-.reading-page .slide-subtitle{margin:6px 0 0;font-size:clamp(.94rem,1.35vw,1.19rem);line-height:1.42}
+.reading-page .slide-heading h2{font-size:clamp(1.85rem,min(3.25vw,5.2vh),2.8rem);line-height:1.06}
+
 .reading-page .report-chart{padding:8px 11px 7px}
 .reading-page .chart-toolbar{margin-bottom:6px;align-items:center;gap:6px}
 .reading-page .chart-toolbar label{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0}
@@ -105,12 +105,25 @@
 }
 @media(max-width:760px){
   .reading-page .slide-inner{padding-top:calc(var(--head) + 13px);padding-bottom:84px}
-  .reading-page .slide-heading h2{font-size:clamp(1.7rem,6vw,2.25rem)}
+  .reading-page .slide-heading h2{font-size:clamp(1.5rem,5.1vw,1.95rem)}
   .reading-page .report-chart{padding:7px 7px 6px}
   .reading-page .chart-toolbar .tools button,.reading-page .chart-toolbar select{min-height:34px}
 }
 @media(max-height:675px) and (min-width:761px){
   .reading-page .slide-inner{padding-top:calc(var(--head) + 12px)}
-  .reading-page .slide-heading h2{font-size:clamp(1.75rem,4.8vh,2.2rem)}
-  .reading-page .slide-subtitle{font-size:.94rem}
+  .reading-page .slide-heading h2{font-size:clamp(1.65rem,4.2vh,2rem)}
+
 }
+
+/* The visual sits on the page, not on a framed or tinted chart card. */
+.reading-page .chapter-layout .report-chart,
+.reading-page .report-chart .chart,
+.reading-page .report-chart .web-stage-caption,
+.reading-page .report-chart .web-stage-footer,
+.reading-page .report-chart .web-panel-tabs,
+.reading-page .report-chart .web-matrix-pair,
+.reading-page .report-chart figcaption{
+  border:0;box-shadow:none;background:transparent;border-radius:0;
+}
+.reading-page .chapter-layout .report-chart{padding-inline:0;}
+.reading-page .report-chart :is(.web-stage-caption,.web-stage-footer,.web-panel-tabs,.web-matrix-pair){padding-inline:0}
