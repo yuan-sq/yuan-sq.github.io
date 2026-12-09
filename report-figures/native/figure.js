@@ -6,7 +6,8 @@
   const tags = new Set(['g','defs','path','text','use','clipPath','rect','circle','line','polygon','polyline','style','linearGradient','stop']);
   const attr = /^[A-Za-z][A-Za-z0-9-]*$/;
   let svg, data, selected, box, base, drag, moved = false;
-  document.querySelector('#figure-choice').addEventListener('change',e => location.assign(e.target.value));
+  const kind=document.body.dataset.kind,mode=$('mark-mode'),search=$('mark-query'),res=$('search-results');
+  const index=[];
   $('read-note').onclick = () => {
     const panel = $('figure-note');
     panel.hidden = !panel.hidden;
@@ -80,16 +81,75 @@
   }
   function clear() {
     if(selected) selected.node.classList.remove('is-picked');
-    selected=null; $('picked').hidden=true; if(svg)drawBox();
+    selected=null; $('picked').hidden=true; if($('no-pick'))$('no-pick').hidden=false;
+    focusMarks(); if(svg)drawBox();
   }
   let lastTouch=-Infinity;
-  function pick(match){
-    if(!match){clear();return;}
-    const [summary,node]=match;
-    if(selected?.node===node && selected?.summary===summary){clear();return;}
-    clear(); selected={node,summary}; node.classList.add('is-picked');
-    $('picked-text').textContent=summary; $('picked').hidden=false; drawBox();
+  function matrixAxes(str){
+    if(str.includes(' → ')){
+      const [src,dst]=str.split(' → ');
+      return [src,dst.split(' · ')[0]];
+    }
+    return str.split(' · ').slice(0,2);
   }
+  function focusMarks(){
+    if(!svg)return;
+    const marks=[...svg.querySelectorAll('[data-mark]')];
+    marks.forEach(m=>m.classList.remove('focus-group'));
+    svg.removeAttribute('data-focus');
+    if(!selected||mode.value==='single')return;
+    const baseName=data.marks[selected.mark.dataset.mark]?.[0]||selected.summary;
+    let matches=[];
+    if(kind==='matrix'){
+      const i=mode.value==='row'?0:1;
+      const target=matrixAxes(baseName)[i];
+      matches=marks.filter(m=>matrixAxes(data.marks[m.dataset.mark][0])[i]===target);
+    }else if(kind==='network'){
+      const picked=selected.summary.split(' · ')[0];
+      const ids=picked.split(/ [↔→] /).map(x=>x.trim()).filter(Boolean);
+      matches=marks.filter(m=>{
+        const name=data.marks[m.dataset.mark][0].split(' · ')[0];
+        return name.split(/ [↔→] /).some(x=>ids.includes(x.trim()));
+      });
+    }else matches=marks.filter(m=>data.marks[m.dataset.mark][0]===baseName);
+    if(!matches.includes(selected.mark))matches.push(selected.mark);
+    matches.forEach(m=>m.classList.add('focus-group'));svg.dataset.focus=mode.value;
+  }
+  function pick(match,toggle=true){
+    if(!match){clear();return;}
+    const [summary,node,mark]=match;
+    if(toggle&&selected?.node===node && selected?.summary===summary){clear();return;}
+    clear(); selected={node,summary,mark}; node.classList.add('is-picked');
+    $('picked-text').textContent=summary; $('picked').hidden=false; $('no-pick').hidden=true;
+    const reverse=$('reverse-cell');
+    if(reverse){const [a,b]=matrixAxes(summary);reverse.hidden=!(a&&b&&a!==b);}
+    focusMarks();drawBox();
+  }
+  if($('reverse-cell'))$('reverse-cell').onclick=()=>{
+    const [a,b]=matrixAxes(selected?.summary||'');
+    const match=index.find(item=>{const [x,y]=matrixAxes(item[0]);return x===b&&y===a;});
+    if(match)pick(match,false);
+  };
+  mode.onchange=focusMarks;
+  function refreshSearch(){
+    const q=search.value.trim().toLocaleLowerCase();
+    res.replaceChildren();res.hidden=!q;if(!q)return;
+    const seen=new Set(); let count=0;
+    for(const item of index){
+      if(!item[0].toLocaleLowerCase().includes(q)||seen.has(item[0]))continue;
+      seen.add(item[0]);
+      const b=document.createElement('button');b.type='button';b.textContent=item[0];
+      b.onclick=()=>{pick(item,false);res.hidden=true;};
+      res.append(b);if(++count>=8)break;
+    }
+    if(!count){const p=document.createElement('p');p.textContent='没有匹配，试试更短的关键词，或直接点图。';res.append(p);}
+  }
+  search.oninput=refreshSearch;
+  document.querySelectorAll('.jump-chip').forEach(b=>b.onclick=()=>{
+    search.value=b.dataset.query;refreshSearch();
+    const hit=res.querySelector('button');
+    if(hit){hit.focus({preventScroll:true});hit.click();}
+  });
   function touchMark(e){
     const x=e.clientX,y=e.clientY;
     return markOf(e) || [[0,0],[4,0],[-4,0],[0,4],[0,-4],[8,0],[-8,0],[0,8],[0,-8]]
@@ -98,6 +158,16 @@
   }
   function start() {
     host.replaceChildren(svg);
+    for(const m of svg.querySelectorAll('[data-mark]')){
+      const [name,rows]=data.marks[m.dataset.mark];
+      index.push([name,m,m]);
+      if(!rows||m.dataset.samples!=='point')continue;
+      for(const point of m.querySelectorAll('[data-index]')){
+        const item=rows[Number(point.dataset.index)];
+        if(item)index.push([item,point,m]);
+      }
+      if(m.dataset.index==='0'&&rows[0])index.push([rows[0],m,m]);
+    }
     svg.addEventListener('pointermove',e => {
       if(drag){
         const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -149,15 +219,12 @@
   $('clear-pick').onclick=clear;
   $('reset').onclick=()=>{if(!svg)return;box=[...base];clear();hideTip();drawBox();};
   document.addEventListener('keydown', e => {
-    if(e.key==='Escape'){clear();hideTip();return;}
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('select,input,textarea,button'))return;
-    const key=['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?'prev':['ArrowDown','ArrowRight','PageDown'].includes(e.key)?'next':null;
-    if(key && $(key)?.href){e.preventDefault();location.assign($(key).href);}
+    if(e.key==='Escape'){clear();hideTip();res.hidden=true;}
   });
   async function init() {
     const zipped=typeof DecompressionStream==="function";
     if(!zipped)throw Error("This browser does not support compressed vector data");
-    const url=host.dataset.scene.replace(".json?",zipped?".json.gz?":".json?");
+    const url=host.dataset.scene;
     const response=await fetch(url);
     if(!response.ok)throw Error('HTTP '+response.status);
     if(zipped) {
