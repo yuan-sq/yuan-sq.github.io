@@ -413,6 +413,7 @@ window.ReportWebChart = (() => {
         matrix.select=[r,c];stage.after(form);
       }
     }
+    let resetFrame;
     const panels=(panelNames[id]||[]).map((name,i)=>[name,svg.querySelector('#axes_'+(i+1))]).filter(([,part])=>part);
     if(panels.length>1){
       const opts=el('div','web-panel-tabs');opts.setAttribute('aria-label','切换子图');
@@ -425,11 +426,11 @@ window.ReportWebChart = (() => {
       const all=btn('全部',()=>set(all,null));all.setAttribute('aria-pressed','true');opts.append(all);
       for(const [name,part] of panels){const b=btn(name,()=>set(b,part));b.setAttribute('aria-pressed','false');opts.append(b);}
       stage.after(opts);
-      document.getElementById('reset').addEventListener('click',()=>{for(const b of opts.children)b.setAttribute('aria-pressed',String(b===all));});
+      resetFrame=()=>set(all,null);
     }
     readableLabels(svg,host);
     fitToViewport(host);
-    return {selection(summary,mark){
+    return {resetFrame,selection(summary,mark){
       status.textContent=summary||'未选中标记';status.title=summary||'';clear.hidden=!summary;
       if(matrix?.select){const [r,c]=summary?axesOf(summary,id):['',''];matrix.select[0].value=r||'';matrix.select[1].value=c||'';}
       if(legend)for(const b of legend.children)b.setAttribute('aria-pressed',String(b.dataset.markKey===mark?.dataset.mark));

@@ -225,7 +225,7 @@
   }
   $('clear-pick').onclick=clear;
   document.addEventListener('keydown', e => {
-    if(e.key==='Escape'){if(svg)box=[...base];clear();hideTip();res.hidden=true;}
+    if(e.key==='Escape'){if(svg)box=[...base];ui?.resetFrame?.();clear();hideTip();res.hidden=true;}
   });
   async function init() {
     const zipped=typeof DecompressionStream==="function";
