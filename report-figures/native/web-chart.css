@@ -1,4 +1,4 @@
-@import url("reader-type.css?v=2");
+@import url("reader-type.css?v=3");
 /* An editorial web surface for the 23 report figures, scoped away from the cover. */
 .reading-page .report-chart{--plot-ink:#132a45;--plot-soft:#f2f7fd;--plot-rule:#d8e4f1;--plot-blue:#235681;padding:16px 17px 13px}
 .reading-page .plot-heading h3{color:var(--plot-ink)}

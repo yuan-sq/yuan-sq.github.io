@@ -287,7 +287,7 @@ window.ReportWebChart = (() => {
     let ticket=0;
     function measure(){
       ticket=0;
-      const target=parseFloat(getComputedStyle(document.body).fontSize);
+      const target=parseFloat(getComputedStyle(document.body).fontSize)+1.5;
       if(!target)return;
       const bounds=host.getBoundingClientRect();
       // Convert the established reading size to SVG units, accounting for both

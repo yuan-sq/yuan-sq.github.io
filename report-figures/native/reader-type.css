@@ -46,3 +46,15 @@
 .chapter-book figure > canvas{
   border:0;box-shadow:none;background:transparent;border-radius:0;
 }
+
+/* Read chart findings and labels at a comfortable size; navigation and metadata
+   no longer need to follow those larger reading roles. */
+.chapter-book .reading-rail p,
+.chapter-book .reading-rail h3,
+.chapter-book .chart-note p,
+.chapter-book .web-label-index li,
+.chapter-book .live-inspect .pinned,
+.chapter-book #tip{
+  font-size:calc(var(--deck-type) + 2px)!important;
+}
+.chapter-book .reading-rail p{line-height:1.45}
