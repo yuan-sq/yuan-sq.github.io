@@ -53,7 +53,7 @@ window.ReportWebChart = (() => {
     if(!art)return;
     art.querySelector(':scope > [id="patch_1"]')?.classList.add('print-paper');
     for(const n of plainTitles[id]||[])art.querySelector(':scope > [id="text_'+n+'"]')?.classList.add('print-copy');
-    const pageTitle=document.querySelector('.plot-heading h3').textContent.trim();
+    const pageTitle=svg.parentElement.dataset.printTitle;
     for(const t of art.querySelectorAll('text')){
       if(t.textContent.trim()===pageTitle)t.classList.add('print-copy');
       if(family==='network'&&/^[A-Za-z][A-Za-z .–’'\u00c0-\u024f-]+$/.test(t.textContent)&&!t.closest('[id^="legend_"]'))t.classList.add('web-node-label');
@@ -263,8 +263,46 @@ window.ReportWebChart = (() => {
     });
     return {...data,width:w,height:chartHeight,nodes:[node('g',{id:'figure_1',class:'browser-rows'},g)]};
   }
+  function fitToViewport(host){
+    const card=host.closest('.report-chart'), heading=document.querySelector('.slide-heading');
+    const rail=document.querySelector('.reading-rail'), note=document.getElementById('figure-note');
+    const layout=card.parentElement, after=document.querySelector('.chapter-next');
+    let ticket=0;
+    function measure(){
+      ticket=0;
+      const height=document.documentElement.clientHeight, narrow=matchMedia('(max-width:760px)').matches;
+      const y=host.getBoundingClientRect().top+scrollY;
+      let tail=12+parseFloat(getComputedStyle(card).paddingBottom);
+      for(let node=host.nextElementSibling;node;node=node.nextElementSibling){
+        if(node.hidden||!node.getClientRects().length)continue;
+        const css=getComputedStyle(node);
+        tail+=node.getBoundingClientRect().height+(parseFloat(css.marginTop)||0)+(parseFloat(css.marginBottom)||0);
+      }
+      // Keep the main graphic and its source link in frame; additional reading
+      // can still scroll. Exception: extremely short windows preserve a usable
+      // minimum chart size rather than clipping data.
+      const available=Math.floor(height-y-tail);
+      const min=height>=680?124:145;
+      const chart=Math.max(min,available);
+      const value=chart+'px';
+      if(host.style.getPropertyValue('--chart-budget')!==value)host.style.setProperty('--chart-budget',value);
+      const top=layout.getBoundingClientRect().top+scrollY;
+      const budget=Math.max(180,Math.floor(height-top-16))+'px';
+      if(!narrow && rail.style.getPropertyValue('--rail-budget')!==budget)rail.style.setProperty('--rail-budget',budget);
+    }
+    const schedule=()=>{if(!ticket)ticket=requestAnimationFrame(measure);};
+    const changes=new ResizeObserver(schedule);
+    changes.observe(heading);
+    for(const el of card.children)if(el!==host)changes.observe(el);
+    if(after)changes.observe(after);
+    window.addEventListener('resize',schedule);
+    document.fonts?.ready.then(schedule);
+    new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(schedule).observe(note,{attributes:true,attributeFilter:['hidden']});
+    measure();
+  }
   function setup(svg,data,api){
-    const id=document.body.dataset.figure,[label,instruction,family]=meta[Number(id)-1],host=svg.parentElement;
+    const id=document.body.dataset.figure,[label,,family]=meta[Number(id)-1],host=svg.parentElement;
     document.body.dataset.webChart=family;
     styleMarks(svg,data,id,family);
     const matrix=family==='matrix'?(data.matrix||thickenMatrix(svg,data,id)):null;
@@ -279,7 +317,7 @@ window.ReportWebChart = (() => {
     document.getElementById('read-note').before(focus);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('web-focus'))focus.click();});
     const stage=el('div','web-stage-caption');
-    const name=el('span','web-chart-type',label);stage.append(name,el('span','web-chart-hint',instruction));
+    const name=el('span','web-chart-type',label);stage.append(name);
     host.before(stage);
     if(family==='network'){
       const soften=btn('弱化连线',()=>{
@@ -339,6 +377,7 @@ window.ReportWebChart = (() => {
       stage.after(opts);
       document.getElementById('reset').addEventListener('click',()=>{for(const b of opts.children)b.setAttribute('aria-pressed',String(b===all));});
     }
+    fitToViewport(host);
     return {selection(summary,mark){
       status.textContent=summary||'未选中标记';status.title=summary||'';clear.hidden=!summary;
       if(matrix?.select){const [r,c]=summary?axesOf(summary,id):['',''];matrix.select[0].value=r||'';matrix.select[1].value=c||'';}

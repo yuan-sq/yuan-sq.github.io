@@ -73,3 +73,43 @@
 .web-inline[aria-pressed=true]{background:#e0edfb;border-color:#7ba5cf}
 .reading-page .chart svg.web-soft-edges .web-edge:not(.focus-group):not(.is-picked) path{stroke-opacity:.12!important}
 .reading-page .chart svg.web-less-labels .web-node-label{display:none}
+
+/* Fit the entire graphic to the available slide, not to the window width alone. */
+.reading-page .slide-inner{padding-top:calc(var(--head) + clamp(14px,2.6vh,30px));padding-bottom:30px}
+.reading-page .slide-heading{margin-bottom:clamp(10px,1.9vh,19px)}
+.reading-page .slide-heading .overline{margin-bottom:6px}
+.reading-page .slide-heading h2{font-size:clamp(2.1rem,min(4.1vw,6.35vh),3.65rem);line-height:1.06}
+.reading-page .slide-subtitle{margin:6px 0 0;font-size:clamp(.94rem,1.35vw,1.19rem);line-height:1.42}
+.reading-page .report-chart{padding:8px 11px 7px}
+.reading-page .chart-toolbar{margin-bottom:6px;align-items:center;gap:6px}
+.reading-page .chart-toolbar label{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0}
+.reading-page .chart-toolbar .tools button,.reading-page .chart-toolbar select{min-height:32px}
+.reading-page .web-stage-caption{gap:6px;padding:4px 7px}
+.reading-page .web-chart-type{margin-right:auto;padding:1px 7px}
+.reading-page .web-panel-tabs,.reading-page .web-matrix-pair{padding-block:3px}
+.reading-page .web-stage-footer{min-height:26px;padding-block:3px}
+.reading-page .web-legend-wrap{padding-top:5px;gap:2px}
+.reading-page .web-legend-key{min-height:27px}
+.reading-page .report-chart figcaption{margin-top:4px;padding-top:4px;font-size:12px}
+.reading-page .chart,.reading-page.web-focus .chart{
+  min-height:min(205px,var(--chart-budget,50svh));
+  max-height:min(720px,var(--chart-budget,56svh));
+}
+.reading-page .reading-rail{align-content:start;min-height:0}
+@media(min-width:761px){
+  .reading-page:not(.web-focus) .reading-rail{
+    max-height:var(--rail-budget,none);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  }
+  .reading-page .reading-rail .panel{padding:11px 13px}
+}
+@media(max-width:760px){
+  .reading-page .slide-inner{padding-top:calc(var(--head) + 13px);padding-bottom:84px}
+  .reading-page .slide-heading h2{font-size:clamp(1.7rem,6vw,2.25rem)}
+  .reading-page .report-chart{padding:7px 7px 6px}
+  .reading-page .chart-toolbar .tools button,.reading-page .chart-toolbar select{min-height:34px}
+}
+@media(max-height:675px) and (min-width:761px){
+  .reading-page .slide-inner{padding-top:calc(var(--head) + 12px)}
+  .reading-page .slide-heading h2{font-size:clamp(1.75rem,4.8vh,2.2rem)}
+  .reading-page .slide-subtitle{font-size:.94rem}
+}

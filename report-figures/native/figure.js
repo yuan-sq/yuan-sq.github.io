@@ -52,8 +52,8 @@
     return mat ? new DOMPoint(x,y).matrixTransform(mat.inverse()) : {x:0,y:0};
   }
   function fit() {
-    box[0]=Math.max(0,Math.min(base[2]-box[2],box[0]));
-    box[1]=Math.max(0,Math.min(base[3]-box[3],box[1]));
+    box[0]=Math.max(base[0],Math.min(base[0]+base[2]-box[2],box[0]));
+    box[1]=Math.max(base[1],Math.min(base[1]+base[3]-box[3],box[1]));
   }
   function zoom(amount,cx,cy) {
     if(!svg)return;
@@ -156,9 +156,27 @@
       .map(([dx,dy])=>markOf({clientX:x+dx,clientY:y+dy,target:document.elementFromPoint(x+dx,y+dy)||svg}))
       .find(Boolean);
   }
+  function includeLabels(){
+    const ctm=svg.getScreenCTM();
+    if(!ctm)return;
+    const inv=ctm.inverse();
+    let x0=0,y0=0,x1=data.width,y1=data.height;
+    for(const text of svg.querySelectorAll('text')){
+      if(!text.getClientRects().length)continue;
+      const r=text.getBoundingClientRect();
+      if(!r.width||!r.height)continue;
+      const a=new DOMPoint(r.left,r.top).matrixTransform(inv);
+      const b=new DOMPoint(r.right,r.bottom).matrixTransform(inv);
+      x0=Math.min(x0,a.x);y0=Math.min(y0,a.y);x1=Math.max(x1,b.x);y1=Math.max(y1,b.y);
+    }
+    const full=box.every((n,i)=>n===base[i]);
+    base=[x0-4,y0-4,x1-x0+8,y1-y0+8];
+    host.style.setProperty('--scene-ratio',base[2]+' / '+base[3]);
+    if(full){box=[...base];drawBox();}
+  }
   function start() {
     host.replaceChildren(svg);
-    ui = window.ReportWebChart?.setup(svg,data,{clear,pick,frame(next){box=next;drawBox();hideTip();}});
+    ui = window.ReportWebChart?.setup(svg,data,{clear,pick,frame(next){box=next[0]===0&&next[1]===0&&next[2]===data.width&&next[3]===data.height?[...base]:next;drawBox();hideTip();}});
     for(const m of svg.querySelectorAll('[data-mark]')){
       const [name,rows]=data.marks[m.dataset.mark];
       index.push([name,m,m]);
@@ -213,7 +231,8 @@
       e.preventDefault(); const p=transform(e.clientX,e.clientY);
       zoom(e.deltaY>0?1.2:.83,p.x,p.y);
     },{passive:false});
-    drawBox();
+    drawBox();includeLabels();
+    document.fonts?.ready.then(includeLabels);
   }
   $('zoom-in').onclick=()=>centerZoom(.75);
   $('zoom-out').onclick=()=>centerZoom(1/.75);
