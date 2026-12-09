@@ -1,60 +1,56 @@
-/* Use the figure subtitle as the typography floor, including old shared UI. */
-.chapter-book{--deck-type:clamp(.94rem,1.35vw,1.19rem);font-size:var(--deck-type)}
-@media(max-height:675px) and (min-width:761px){.chapter-book{--deck-type:.94rem}}
-.chapter-book :where(*):not(svg,svg *,canvas,h1,h1 *,h2,h2 *,h3,h3 *,h4,h4 *,[hidden]){
- font-size:var(--deck-type)!important;
+/* Use individual type roles so captions and controls do not compete with the
+   main chart and its explanation. Chart glyphs use the matching screen floor. */
+.chapter-book{
+  --deck-copy:clamp(1rem,1.22vw,1.1rem);
+  --deck-ui:clamp(.875rem,1.06vw,.975rem);
+  --deck-meta:.825rem;
+  --chart-label-floor:.875;
+  font-size:var(--deck-copy);
 }
-.chapter-book .header-title,.chapter-book .header-title em{font-size:max(var(--deck-type),1.3rem)!important}
-.chapter-book h3,.chapter-book h4{font-size:max(var(--deck-type),1.15rem)!important}
+.chapter-book .header-title,.chapter-book .header-title em{font-size:1.4rem}
+.chapter-book .academic-header nav{font-size:var(--deck-copy)}
+.chapter-book :is(.header-paper,.keyboard-nav,.deck-menu,.deck-menu a,.chart-toolbar label,.chart-toolbar button,.chart-toolbar select,.web-stage-caption,.web-inline,.web-stage-footer,.web-clear,.web-legend-key,.web-panel-tabs button,.web-matrix-pair select,.mark-search,.mark-search input,.jump-chip,#search-results button,.pick-tools button,.report-chart figcaption){
+  font-size:var(--deck-ui)!important;
+}
+.chapter-book :is(.slide-heading .overline,.chapter-position,.web-legend-title,.web-matrix-pair label,.web-matrix-scale,.hero-figure figcaption){
+  font-size:var(--deck-meta)!important;
+}
+.chapter-book :is(.reading-rail p,.chart-note p,.web-label-index,.web-label-index li,.live-inspect .pinned,#tip){
+  font-size:var(--deck-copy)!important;
+}
+.chapter-book .reading-rail h3{font-size:clamp(1.075rem,1.36vw,1.23rem)!important;line-height:1.22}
+.chapter-book .reading-rail p{line-height:1.58}
 .chapter-book .keyboard-nav{gap:5px}
-.chapter-book .keyboard-nav .nav-arrow{font-size:max(var(--deck-type),1.05rem)!important}
+.chapter-book .keyboard-nav .nav-arrow{font-size:1.05rem}
 .chapter-book .keyboard-nav .deck-menu summary{line-height:1.35}
-.chapter-book .deck-menu ol{width:min(420px,calc(100vw - 36px))}
+.chapter-book .deck-menu ol{width:min(380px,calc(100vw - 36px))}
 .chapter-book .deck-menu a{white-space:normal;line-height:1.35}
 .chapter-book .chapter-position{line-height:1.35;letter-spacing:0;vertical-align:baseline}
-.chapter-book .reading-rail p{line-height:1.45}
-.chapter-book .reading-rail h3{line-height:1.18}
-.chapter-book .web-stage-caption{line-height:1.28}
-.chapter-book .web-stage-footer{line-height:1.3}
-.chapter-book .web-legend-key{line-height:1.25}
+.chapter-book .web-stage-caption,.chapter-book .web-stage-footer{line-height:1.3}
+.chapter-book .web-legend-key,.chapter-book .web-matrix-pair label,.chapter-book .web-panel-tabs button,.chapter-book .report-chart figcaption{line-height:1.3}
 .chapter-book .web-matrix-pair{min-width:0}
-.chapter-book .web-matrix-pair label{line-height:1.25}
-.chapter-book .web-panel-tabs button{line-height:1.25}
-.chapter-book .report-chart figcaption{line-height:1.25}
-.chapter-book .chart svg .web-label-collision{visibility:hidden}
+.chapter-book .chart svg .web-label-collision,.chapter-book .chart svg:not([data-label-size]) text{visibility:hidden}
 .chapter-book .web-label-index{margin-top:6px}
 .chapter-book .web-label-index ul{columns:2;max-height:min(36vh,270px);overflow:auto;margin:4px 0;padding-left:1.25em}
 .chapter-book .web-label-index li{break-inside:avoid}
 .chapter-book .chart-toolbar .tools{min-width:0}
 .chapter-book .chart-toolbar .tools button{padding-inline:6px}
 .chapter-book .chart-toolbar label select{max-width:180px}
-.chapter-book .chart-toolbar label{line-height:1.2}
-.chapter-book .chart-toolbar button,.chapter-book .chart-toolbar select{line-height:1.2}
+.chapter-book .chart-toolbar label,.chapter-book .chart-toolbar button,.chapter-book .chart-toolbar select{line-height:1.25}
+.chapter-book .web-narrow-axis{display:none;font-variant-numeric:tabular-nums}
+.chapter-book .hero-figure,.chapter-book .hero-art,.chapter-book figure > img,.chapter-book figure > canvas{
+  border:0;box-shadow:none;background:transparent;border-radius:0;
+}
+@media(max-height:675px) and (min-width:761px){
+ .chapter-book{--chart-label-floor:.84375}
+}
 @media(max-width:760px){
- .chapter-book .academic-header nav{gap:11px}
+ .chapter-book{--chart-label-floor:.8125}
+ .chapter-book .header-title,.chapter-book .header-title em{font-size:1.15rem}
+ .chapter-book .academic-header nav{font-size:var(--deck-ui);gap:11px}
  .chapter-book .keyboard-nav{padding-inline:6px;gap:4px}
  .chapter-book .chapter-position{padding-inline:5px;margin-left:3px}
  .chapter-book .slide-heading .overline{letter-spacing:.045em}
  .chapter-book .web-label-index ul{columns:1}
+ .chapter-book .web-narrow-axis{display:inline}
 }
-.chapter-book .chart svg:not([data-label-size]) text{visibility:hidden}
-.chapter-book .web-narrow-axis{display:none;font-variant-numeric:tabular-nums}
-@media(max-width:760px){.chapter-book .web-narrow-axis{display:inline}}
-.chapter-book .hero-figure,
-.chapter-book .hero-art,
-.chapter-book figure > img,
-.chapter-book figure > canvas{
-  border:0;box-shadow:none;background:transparent;border-radius:0;
-}
-
-/* Read chart findings and labels at a comfortable size; navigation and metadata
-   no longer need to follow those larger reading roles. */
-.chapter-book .reading-rail p,
-.chapter-book .reading-rail h3,
-.chapter-book .chart-note p,
-.chapter-book .web-label-index li,
-.chapter-book .live-inspect .pinned,
-.chapter-book #tip{
-  font-size:calc(var(--deck-type) + 2px)!important;
-}
-.chapter-book .reading-rail p{line-height:1.45}

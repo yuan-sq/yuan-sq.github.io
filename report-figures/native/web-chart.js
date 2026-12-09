@@ -287,7 +287,8 @@ window.ReportWebChart = (() => {
     let ticket=0;
     function measure(){
       ticket=0;
-      const target=parseFloat(getComputedStyle(document.body).fontSize)+1.5;
+      const rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const target=rem*(parseFloat(getComputedStyle(document.body).getPropertyValue('--chart-label-floor'))||.875);
       if(!target)return;
       const bounds=host.getBoundingClientRect();
       // Convert the established reading size to SVG units, accounting for both
@@ -299,7 +300,8 @@ window.ReportWebChart = (() => {
         if(!matrix||getComputedStyle(t).display==='none')continue;
         const scale=Math.hypot(matrix.c,matrix.d);
         if(!scale)continue;
-        t.style.setProperty('font-size',Math.ceil((target+.18)/scale*100)/100+'px','important');
+        const emphasis=wire(t) <= 2 ? .85 : 0;
+        t.style.setProperty('font-size',Math.ceil((target+emphasis+.18)/scale*100)/100+'px','important');
         candidates.push(t);
       }
       const kept=[];
