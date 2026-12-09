@@ -37,3 +37,8 @@
  .workbench .matrix button{min-width:29px;min-height:25px;padding:2px 4px;font-size:11px}
  .workbench .matrix table{border-spacing:2px}
 }
+/* Figure-first treatment of the narrative slides. */
+.scope{margin:25px 0 0;border-top:1px solid var(--line);padding-top:13px;color:var(--omni-blue);font-size:14px}.scope summary{cursor:pointer;width:max-content;font-weight:650}.scope .stats{padding-top:11px;margin-top:8px;border-top:0}
+.editorial-chart h3{margin:0;font:650 1.35rem/1.4 var(--serif)}.editorial-chart p,.editorial-chart figcaption{font-size:13px;color:var(--dim-text);margin:5px 0 11px}.editorial-chart figcaption{margin:12px 0 0}.editorial-chart svg{width:100%;height:auto;display:block;overflow:visible}.chart-pick{cursor:pointer}.chart-pick:focus-visible{outline:0}.chart-pick:focus-visible path:not([stroke=transparent]),.chart-pick:hover path:not([stroke=transparent]){filter:brightness(.78)}.chart-pick:focus-visible rect,.chart-pick:hover rect{stroke:var(--ink);stroke-width:1px}
+.story{gap:8px}.story-chart{display:block;width:100%;min-width:0;margin-top:7px}.story-chart svg{width:100%;height:auto;display:block;min-height:108px}.story small{border-top:1px solid var(--line);padding-top:10px;width:100%;color:var(--omni-blue);font-weight:650}
+.closing-grid .recap{border-top:3px solid var(--accent);background:var(--soft);padding:18px 16px;display:grid;gap:6px;color:var(--ink)}.recap-mark{width:105px;height:42px;display:block}.recap-mark svg{width:100%;height:100%}.recap strong{font:650 1.22rem/1.4 var(--serif)}.recap>span:last-child{font-size:14px;color:var(--dim-text)}

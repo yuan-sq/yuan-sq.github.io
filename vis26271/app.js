@@ -133,7 +133,7 @@ function evidence(){
   }));
  };
  options(select,d.teams.map(t=>[t[0],'社区 '+t[0]+' · '+t[1]+' 名作者']));
- select.onchange=renderTeam;renderTeam();
+ select.onchange=()=>{renderTeam();drawTeamProfile();};renderTeam();
  const ev=$('event-type'),renderEvents=()=>{
   const matches=d.events.filter(r=>ev.value==='全部'||ev.value===r.type);
   $('event-list').replaceChildren(...matches.map(r=>{
@@ -168,7 +168,7 @@ async function start(){
  $('atlas').onmouseleave=()=>{$('map-tip').hidden=true;};$('atlas').onclick=e=>{const [p]=near(e);if(!p)return;s.paper=p.id;lastPoints=points($('atlas'),false);paperDetail();};
  for(const b of document.querySelectorAll('[data-story]')) b.onclick=()=>{if(b.dataset.story==='volume')reset({t:7,a:1990,b:2000});if(b.dataset.story==='llm')reset({t:23,a:2021,b:2025});if(b.dataset.story==='citation')reset({pair:[23,32]});deckGo(2);$('start').focus({preventScroll:true});};
  new ResizeObserver(()=>{points($('hero-map'),true);lastPoints=points($('atlas'),false);}).observe($('atlas'));
- points($('hero-map'),true);refresh();evidence();drawTrend();drawTeamCompare();$('sources-download').onclick=downloadSources;
+ points($('hero-map'),true);refresh();evidence();drawTrend();drawVisualBrief();$('sources-download').onclick=downloadSources;
 }
 start().catch(e=>{$('status').textContent='图谱加载失败，请刷新。';console.error(e);});
 
@@ -235,16 +235,6 @@ function drawTrend(){
  });
  $('trend-comparison').replaceChildren(plot);
 }
-function drawTeamCompare(){
- const host=$('team-compare');
- for(const id of [0,10]){
-  const rec=d.teams.find(x=>x[0]===id);if(!rec)continue;const [,,all,assigned,,first,last,counts]=rec;
-  const b=node('button',undefined,'team-card');b.type='button';
-  b.append(node('b','社区 '+id+' · '+first+'–'+last),node('small',counts.slice(0,3).map(([t,n,p])=>name(t)+' '+n+' 篇 / '+(p*100).toFixed(1)+'%').join('；')),node('small','已分主题 '+assigned+' / '+all+' 篇'));
-  b.onclick=()=>{$('team').value=String(id);$('team').dispatchEvent(new Event('change'));$('team').focus({preventScroll:true});};
-  host.append(b);
- }
-}
 function downloadSources(){
  const cell=v=>'"'+String(v).replaceAll('"','""')+'"';
  const rows=[['doi','source_workbook','source_sheet','source_release','public_record_url']];
@@ -253,4 +243,112 @@ function downloadSources(){
  }
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
  const a=node('a');a.href=u;a.download='IEEE-VIS-record-sources.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+/* Figure-first narration. Chart lengths are all derived from the same records
+   as the linked workbench, not separate presentation constants. */
+const briefColors={red:'#ef476f',teal:'#00a890',violet:'#934bed',navy:'#184878',light:'#edf3f7',ink:'#1f2b38',dim:'#59687a',line:'#dfe5eb'};
+function briefSVG(host,W,H,label){
+ const g=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':label});
+ host.replaceChildren(g);return g;
+}
+function caption(g,x,y,txt,opts={}){
+ g.append(svg('text',{x,y,fill:briefColors.dim,'font-size':13,...opts},txt));
+}
+function exact(mark,txt){
+ mark.append(svg('title',{},txt));return mark;
+}
+function topicSlice(topic,start,end){
+ const window=papers.filter(p=>p.raw[P.yr]>=start&&p.raw[P.yr]<=end);
+ return [window.filter(p=>p.raw[P.tp]===topic).length,window.length];
+}
+function countPair(from,to){
+ return d.edges.reduce((n,[a,b])=>n+Number(papers[a].raw[P.tp]===from&&papers[b].raw[P.tp]===to),0);
+}
+function twoBars(host,records,{fill=briefColors.red,limit=Math.max(...records.map(r=>r[1])),suffix='',format=v=>String(v)}={}){
+ const g=briefSVG(host,270,108,records.map(([l,v])=>l+' '+format(v)+suffix).join('，'));
+ records.forEach(([label,value],i)=>{
+  const y=18+i*45, width=221;
+  caption(g,4,y,label);g.append(svg('rect',{x:4,y:y+8,width,height:12,rx:3,fill:briefColors.light}));
+  g.append(exact(svg('rect',{x:4,y:y+8,width:width*value/(limit||1),height:12,rx:3,fill,opacity:i?'.66':'1'}),label+'：'+format(value)+suffix));
+ });
+ return g;
+}
+function activate(group,label,cb){
+ group.setAttribute('tabindex','0');group.setAttribute('role','button');group.setAttribute('aria-label',label);
+ group.classList.add('chart-pick');group.onclick=cb;group.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cb();}};
+ return group;
+}
+function drawCitationFlow(host){
+ const fr=countPair(23,32),rev=countPair(32,23),top=Math.max(fr,rev,1);
+ const g=briefSVG(host,492,222,'两个论文主题之间的双向引用图');g.setAttribute('role','group');
+ const z=[
+  {y:72,fromX:125,toX:373,shade:briefColors.navy,n:fr,from:23,to:32},
+  {y:151,fromX:373,toX:125,shade:briefColors.teal,n:rev,from:32,to:23},
+ ];
+ z.forEach(({y,fromX,toX,shade,n,from,to})=>{
+  const direction=toX>fromX?1:-1,stroke=4+11*Math.sqrt(n/top),end=toX-direction*19;
+  const label=name(from)+' → '+name(to)+'：'+n+' 条引用';
+  const q=activate(exact(svg('g'),label),label,()=>drill({pair:[from,to]}));
+  const arrow=[toX,y,end,y-11,end,y+11].join(' ');
+  q.append(svg('path',{d:'M'+fromX+' '+y+' L'+toX+' '+y,stroke:'transparent','stroke-width':32}),
+   svg('path',{d:'M'+fromX+' '+y+' L'+end+' '+y,stroke:shade,'stroke-width':stroke,'stroke-linecap':'round'}),
+   svg('polygon',{points:arrow,fill:shade}));
+  g.append(q);
+ });
+ for(const [x,t,sub,shade] of [[64,'大语言模型','自然语言接口',briefColors.navy],[428,'信息可视化','交互与评估',briefColors.teal]]){
+  g.append(svg('circle',{cx:x,cy:111,r:39,fill:briefColors.light,stroke:shade,'stroke-width':2}));
+  caption(g,x,113,t,{'text-anchor':'middle','font-size':16,fill:briefColors.ink,'font-weight':650});
+  caption(g,x,177,sub,{'text-anchor':'middle'});
+ }
+}
+function drawTeamProfile(){
+ const host=$('team-profile');if(!host)return;
+ const reference=d.teams.find(t=>t[0]===0);
+ const comparison=d.teams.find(t=>t[0]===Number($('team').value))||d.teams.find(t=>t[0]===10);
+ if(!reference||!comparison)return;
+ const table=t=>new Map(t[7].map(([id,n,share])=>[id,{n,share}]));
+ const a=table(reference),b=table(comparison);
+ const ids=[...new Set([...reference[7].slice(0,3),...comparison[7].slice(0,3)].map(t=>t[0]))];
+ const span=Math.max(.05,...ids.flatMap(id=>[a.get(id)?.share||0,b.get(id)?.share||0]));
+ const rounded=Math.ceil(span*10)/10;
+ const g=briefSVG(host,492,ids.length*51+41,'合作社区的主题占比：社区 0 与社区 '+comparison[0]);g.setAttribute('role','group');
+ const plotX=203,width=264;
+ for(const v of [0,rounded/2,rounded]){
+  const vx=plotX+width*v/rounded;
+  g.append(svg('line',{x1:vx,x2:vx,y1:22,y2:ids.length*51+15,stroke:briefColors.line}));
+  caption(g,vx,15,(v*100).toFixed(0)+'%',{'text-anchor':'middle','font-size':11});
+ }
+ const q=[a,b],shades=[briefColors.violet,'#bd9aef'];
+ ids.forEach((id,i)=>{
+  const cy=38+i*51,name0=name(id);
+  caption(g,4,cy+8,name0.length>14?name0.slice(0,13)+'…':name0,{fill:briefColors.ink});
+  q.forEach((set,j)=>{
+   const v=set.get(id)||{n:0,share:0}, label='社区 '+(j?comparison[0]:0)+'，'+name0+'：'+v.n+' 篇（'+(100*v.share).toFixed(1)+'%）';
+   const mark=activate(exact(svg('g'),label),label,()=>drill({t:id}));
+   mark.append(svg('rect',{x:plotX,y:cy+j*14,width:width*v.share/rounded,height:11,rx:2,fill:shades[j]}));
+   if(v.share===0)mark.setAttribute('tabindex','-1');
+   g.append(mark);
+  });
+ });
+}
+function drawVisualBrief(){
+ const early=topicSlice(7,1990,2000),late=topicSlice(7,2021,2025);
+ twoBars($('story-volume'),[['1990–2000',100*early[0]/early[1]],['2021–2025',100*late[0]/late[1]]],{fill:briefColors.red,limit:20,suffix:'%',format:v=>v.toFixed(2)});
+ const recent=topicSlice(23,2021,2025)[0], total=topicSlice(23,1990,2025)[0], g=briefSVG($('story-llm'),270,108,'语言模型主题：近年 '+recent+' 篇，占全期 '+total+' 篇');
+ const k=255*recent/(total||1);
+ g.append(exact(svg('rect',{x:4,y:28,width:255,height:26,rx:4,fill:briefColors.light}),'全期：'+total+' 篇'),
+  exact(svg('rect',{x:4,y:28,width:k,height:26,rx:4,fill:briefColors.teal}),'2021–2025：'+recent+' 篇'),
+  exact(svg('rect',{x:4+k,y:28,width:255-k,height:26,rx:2,fill:'#c0dcd7'}),'1990–2020：'+(total-recent)+' 篇'));
+ caption(g,4,78,'近年 2021–2025');caption(g,261,78,'更早',{'text-anchor':'end'});
+ twoBars($('story-citation'),[['LLM → 交互',countPair(23,32)],['交互 → LLM',countPair(32,23)]],{fill:briefColors.violet,suffix:' 条'});
+ $('team').value='10';$('team').dispatchEvent(new Event('change'));
+ drawCitationFlow($('citation-flow'));
+ for(const [id,shape,color,label] of [
+  ['recap-topic','M3 36 C26 35 38 17 58 24 S84 20 110 4',briefColors.red,'主题轨迹'],
+  ['recap-team','M5 4 H44 M5 17 H103 M5 30 H68',briefColors.violet,'团队构成'],
+  ['recap-flow','M5 10 H105 L93 3 M105 10 L93 17 M104 30 H5 L17 23 M5 30 L17 37',briefColors.navy,'引用方向']
+ ]){
+  const svg0=briefSVG($(id),115,43,label);svg0.append(svg('path',{d:shape,stroke:color,fill:'none','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
+ }
 }
