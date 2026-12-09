@@ -246,7 +246,7 @@
     base=[0,0,data.width,data.height];box=[...base];
     svg=document.createElementNS(ns,'svg');
     svg.setAttribute('role','img');
-    svg.setAttribute('aria-labelledby','figure-title figure-caption');
+    svg.setAttribute('aria-labelledby','figure-title');
     const group=document.createDocumentFragment();
     for(const item of data.nodes)group.append(render(item));
     svg.append(group);start();
@@ -254,7 +254,7 @@
   init().catch(e => {
     console.error(e);const p=document.createElement('p');
     p.className='loading';p.setAttribute('role','alert');
-    p.textContent='图表没有加载成功。请刷新页面，或从下方打开报告原图。';
+    p.textContent='图表没有加载成功，请刷新页面重试。';
     host.replaceChildren(p);
   });
 })();

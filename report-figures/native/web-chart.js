@@ -359,13 +359,11 @@ window.ReportWebChart = (() => {
     measure();
   }
   function setup(svg,data,api){
-    const id=document.body.dataset.figure,[label,,family]=meta[Number(id)-1],host=svg.parentElement;
+    const id=document.body.dataset.figure,[,,family]=meta[Number(id)-1],host=svg.parentElement;
     document.body.dataset.webChart=family;
     styleMarks(svg,data,id,family);
     const matrix=family==='matrix'?(data.matrix||thickenMatrix(svg,data,id)):null;
-    const status=el('span','web-selected','未选中标记');status.setAttribute('aria-live','polite');
     const stage=el('div','web-stage-caption');
-    const name=el('span','web-chart-type',label);stage.append(name);
     if(id==='06')stage.append(el('span','web-narrow-axis','1990–1994 → 2020–2025'));
     if(id==='14')stage.append(el('span','web-narrow-axis','施引主题 → 被引主题'));
     host.before(stage);
@@ -380,16 +378,12 @@ window.ReportWebChart = (() => {
         },'web-inline');labels.setAttribute('aria-pressed','false');stage.append(labels);
       }
     }
-    const footer=el('div','web-stage-footer');
-    footer.append(status);
-    const clear=btn('清除',()=>api.clear(),'web-clear');clear.hidden=true;footer.append(clear);
-    host.after(footer);
     const legend=makeLegend(svg,data,id,summary=>{
       api.pick(summary,false,'group');
     });
     if(legend){
       const legendTitle=el('span','web-legend-title',legend.childElementCount>8?'主题图例 · 可横向滚动':'可点选图例');
-      const wrapper=el('div','web-legend-wrap');wrapper.append(legendTitle,legend);footer.after(wrapper);
+      const wrapper=el('div','web-legend-wrap');wrapper.append(legendTitle,legend);host.after(wrapper);
     }
     if(matrix){
       const scale=el('span','web-matrix-scale');
@@ -428,10 +422,10 @@ window.ReportWebChart = (() => {
       stage.after(opts);
       resetFrame=()=>set(all,null);
     }
+    if(!stage.childElementCount)stage.remove();
     readableLabels(svg,host);
     fitToViewport(host);
     return {resetFrame,selection(summary,mark){
-      status.textContent=summary||'未选中标记';status.title=summary||'';clear.hidden=!summary;
       if(matrix?.select){const [r,c]=summary?axesOf(summary,id):['',''];matrix.select[0].value=r||'';matrix.select[1].value=c||'';}
       if(legend)for(const b of legend.children)b.setAttribute('aria-pressed',String(b.dataset.markKey===mark?.dataset.mark));
     }};

@@ -127,3 +127,5 @@
 }
 .reading-page .chapter-layout .report-chart{padding-inline:0;}
 .reading-page .report-chart :is(.web-stage-caption,.web-stage-footer,.web-panel-tabs,.web-matrix-pair){padding-inline:0}
+
+@media(min-width:761px){.web-stage-caption:has(>.web-narrow-axis:only-child){display:none}}
