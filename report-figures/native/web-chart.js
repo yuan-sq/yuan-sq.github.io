@@ -58,7 +58,7 @@ window.ReportWebChart = (() => {
       if(t.textContent.trim()===pageTitle)t.classList.add('print-copy');
       if(family==='network'&&/^[A-Za-z][A-Za-z .–’'\u00c0-\u024f-]+$/.test(t.textContent)&&!t.closest('[id^="legend_"]'))t.classList.add('web-node-label');
       if(/^(主题份额的年度演化|IEEE VIS 论文语义地图|引用网络：前 150|关键词共现网络（)/.test(t.textContent))t.classList.add('print-copy');
-      if(/^(按前 10 大主题内部归一化|节点颜色=主题，大小=网络内被引次数|节点大小=文档频率|节点 28，边 40)/.test(t.textContent))t.classList.add('print-copy');
+      if(/^(按前 10 大主题内部归一化|节点(?:大小|颜色)\s*[=＝：:]|点大小\s*[=＝：:]|节点 28，边 40|份额\s*=\s*含该关键词|n = \d+ 篇｜)/.test(t.textContent))t.classList.add('print-copy');
       const size=parseFloat(t.style.fontSize)||10;
       const side=t.closest('[id^="matplotlib.axis"]');
       if(side){
@@ -266,14 +266,6 @@ window.ReportWebChart = (() => {
   function readableLabels(svg,host){
     const original=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&!t.closest('.print-copy'));
     if(!original.length)return;
-    const scope=document.getElementById('figure-note');
-    const disclosure=el('details','web-label-index');
-    disclosure.append(el('summary','','查看完整图内标签'));
-    const list=el('ul');
-    const all=[...new Set(original.map(t=>t.textContent.trim()))];
-    for(const label of all)list.append(el('li','',label));
-    disclosure.append(list);scope.append(disclosure);
-
     const wire=(t)=>{
       if(t.classList.contains('browser-head'))return 1;
       if(t.classList.contains('browser-value'))return 5;
@@ -367,23 +359,12 @@ window.ReportWebChart = (() => {
     if(id==='06')stage.append(el('span','web-narrow-axis','1990–1994 → 2020–2025'));
     if(id==='14')stage.append(el('span','web-narrow-axis','施引主题 → 被引主题'));
     host.before(stage);
-    if(family==='network'){
-      const soften=btn('弱化连线',()=>{
-        const active=svg.classList.toggle('web-soft-edges');soften.setAttribute('aria-pressed',String(active));
-      },'web-inline');soften.setAttribute('aria-pressed','false');stage.append(soften);
-      if(svg.querySelector('.web-node-label')){
-        svg.classList.add('web-less-labels');
-        const labels=btn('显示标签',()=>{
-          const hidden=svg.classList.toggle('web-less-labels');labels.textContent=hidden?'显示标签':'隐藏标签';labels.setAttribute('aria-pressed',String(!hidden));
-        },'web-inline');labels.setAttribute('aria-pressed','false');stage.append(labels);
-      }
-    }
+    if(family==='network'&&svg.querySelector('.web-node-label'))svg.classList.add('web-less-labels');
     const legend=makeLegend(svg,data,id,summary=>{
       api.pick(summary,false,'group');
     });
     if(legend){
-      const legendTitle=el('span','web-legend-title',legend.childElementCount>8?'主题图例 · 可横向滚动':'可点选图例');
-      const wrapper=el('div','web-legend-wrap');wrapper.append(legendTitle,legend);host.after(wrapper);
+      const wrapper=el('div','web-legend-wrap');wrapper.append(legend);host.after(wrapper);
     }
     if(matrix){
       const scale=el('span','web-matrix-scale');
