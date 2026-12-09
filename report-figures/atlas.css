@@ -1,0 +1,20 @@
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url("../vis26271/fonts/1755441e3a2fa970-s.p.woff2") format("woff2")}
+@font-face{font-family:"Noto Serif";font-style:normal;font-weight:100 900;font-display:swap;src:url("../vis26271/fonts/30d74baa196fe88a-s.p.woff2") format("woff2")}
+:root{--ink:#1f2b38;--muted:#576577;--blue:#184878;--red:#ef476f;--line:#dfe5eb;--paper:#fff;font-family:"Noto Sans","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:16px}
+*{box-sizing:border-box}body{margin:0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,select{font:inherit;color:var(--ink)}button{cursor:pointer}a:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #934bed;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr minmax(0,600px) 1fr;align-items:center;gap:20px;padding:0 32px;height:66px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{width:max-content;color:var(--ink);font:650 23px "Noto Serif",Georgia,serif;letter-spacing:-.025em}.brand em{font-style:normal;color:var(--red)}
+.directory{display:flex;align-items:center;gap:10px;min-width:0}.label,.top nav,footer{font-size:13px;color:var(--muted)}.label{white-space:nowrap}.directory select{min-width:0;width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 8px;font-size:14px;text-overflow:ellipsis}
+.top nav{display:flex;justify-content:flex-end;gap:11px;white-space:nowrap}
+main{width:min(1450px,calc(100% - 124px));margin:0 auto}.sheet{margin:0;display:grid;grid-template-rows:minmax(180px,1fr) auto;min-height:calc(100svh - 119px);align-items:center}
+.viewport{position:relative;width:100%;text-align:center;padding:12px 0 4px;overflow:visible}.viewport img{display:block;height:auto;width:auto;max-height:calc(100svh - 175px);max-width:100%;margin:0 auto;object-fit:contain}
+figcaption{display:flex;gap:10px;align-items:baseline;justify-content:center;text-align:center;margin:8px 0 6px;font-size:15px;line-height:1.42}
+.fig-num{font:650 16px "Noto Serif","Noto Serif SC",Georgia,serif;color:var(--blue);white-space:nowrap}
+footer{display:flex;justify-content:center;gap:18px;min-height:43px;padding:8px 10px;align-items:center}
+footer button{padding:3px 6px;color:var(--blue);border:1px solid var(--line);background:white;border-radius:5px;font-size:13px}
+.arrows{position:fixed;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;top:49%;right:17px;transform:translateY(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.arrows b{color:var(--red)}
+.arrow{display:grid;place-items:center;width:36px;height:36px;color:var(--blue);border:1px solid var(--line);border-radius:50%;font-size:17px;background:white}.arrow.off{opacity:.27}.arrow:not(.off):hover{border-color:var(--blue);text-decoration:none}
+.viewport.pixel{max-height:calc(100svh - 160px);overflow:auto;text-align:left}.viewport.pixel img{max-height:none;max-width:none;margin:0}
+@media(max-width:940px){.top{padding:0 16px;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.top .personal{display:none}.label{display:none}.top nav{font-size:12px} main{width:calc(100% - 86px)}.arrows{right:10px}}
+@media(max-width:680px){.top{height:54px;gap:8px;padding:0 10px}.brand{font-size:18px}.directory select{font-size:16px}.top nav a:first-child{font-size:11px}.arrows{top:auto;bottom:max(7px,env(safe-area-inset-bottom));right:9px;transform:none;flex-direction:row;gap:6px;border:1px solid var(--line);border-radius:24px;background:white;padding:3px 5px}.arrow{width:31px;height:31px}.arrows small{display:none}main{width:calc(100% - 18px)}.sheet{min-height:calc(100svh - 151px);padding-bottom:10px}.viewport img{max-height:calc(100svh - 186px)}figcaption{font-size:13px;gap:6px}footer{margin-bottom:50px;font-size:12px;gap:11px}}
