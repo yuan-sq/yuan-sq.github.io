@@ -42,3 +42,39 @@
 .editorial-chart h3{margin:0;font:650 1.35rem/1.4 var(--serif)}.editorial-chart p,.editorial-chart figcaption{font-size:13px;color:var(--dim-text);margin:5px 0 11px}.editorial-chart figcaption{margin:12px 0 0}.editorial-chart svg{width:100%;height:auto;display:block;overflow:visible}.chart-pick{cursor:pointer}.chart-pick:focus-visible{outline:0}.chart-pick:focus-visible path:not([stroke=transparent]),.chart-pick:hover path:not([stroke=transparent]){filter:brightness(.78)}.chart-pick:focus-visible rect,.chart-pick:hover rect{stroke:var(--ink);stroke-width:1px}
 .story{gap:8px}.story-chart{display:block;width:100%;min-width:0;margin-top:7px}.story-chart svg{width:100%;height:auto;display:block;min-height:108px}.story small{border-top:1px solid var(--line);padding-top:10px;width:100%;color:var(--omni-blue);font-weight:650}
 .closing-grid .recap{border-top:3px solid var(--accent);background:var(--soft);padding:18px 16px;display:grid;gap:6px;color:var(--ink)}.recap-mark{width:105px;height:42px;display:block}.recap-mark svg{width:100%;height:100%}.recap strong{font:650 1.22rem/1.4 var(--serif)}.recap>span:last-child{font-size:14px;color:var(--dim-text)}
+/* Extra analysis chapters share the paper-white deck and five reference accents. */
+#walkthrough{--accent:var(--omni-red)}#venues{--accent:var(--omni-blue)}#migration{--accent:var(--omni-orange)}#community-gallery{--accent:var(--omni-violet)}#citation-near{--accent:var(--omni-teal)}
+.deck-menu{position:relative;color:var(--omni-blue);font:12px/1.4 var(--sans);white-space:nowrap}
+.deck-menu summary{cursor:pointer;list-style:none;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:white}.deck-menu summary::-webkit-details-marker{display:none}
+.deck-menu ol{position:absolute;right:45px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:8px;min-width:146px;max-height:calc(100svh - 145px);overflow:auto;border:1px solid var(--line);border-radius:9px;background:white;box-shadow:0 8px 35px #1848781c}
+.deck-menu a{display:flex;gap:10px;padding:5px 8px;white-space:nowrap;border-radius:4px}
+.deck-menu a[aria-current],.deck-menu a:hover{background:var(--blue-soft);text-decoration:none}
+.deck-menu a span{font-family:var(--serif);color:var(--omni-red)}
+.chapter-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.chapter-steps button{text-align:left;min-height:175px;display:grid;align-content:start;gap:8px;padding:23px 20px;background:white;border:1px solid var(--line);border-top:3px solid var(--step,var(--omni-red));border-radius:0 0 8px 8px}
+.chapter-steps button:nth-child(2){--step:var(--omni-teal)}.chapter-steps button:nth-child(3){--step:var(--omni-violet)}
+.chapter-steps button:hover{background:var(--soft)}
+.step-symbol{color:var(--step,var(--omni-red));font:400 42px/1 var(--serif)}
+.chapter-steps strong{font:650 1.22rem/1.4 var(--serif)}.chapter-steps span:last-child{color:var(--ink-2);font-size:15px;line-height:1.55}
+.chapter-chart{padding:18px;margin-top:22px}
+.chapter-controls{display:flex;flex-wrap:wrap;gap:13px;margin:2px 0 10px}
+.chapter-controls label{display:grid;gap:3px;max-width:100%;font-weight:650;font-size:14px;color:var(--ink-2)}
+.chapter-controls label:has(#near-paper){flex:1;min-width:160px}
+.chapter-controls label select{min-width:120px;max-width:100%;width:100%;text-overflow:ellipsis}
+.chapter-chart figcaption{margin-top:12px;color:var(--dim-text);font-size:14px}
+.chapter-chart>div:has(svg){overflow-x:auto;max-width:100%}
+.chapter-chart svg{display:block;width:100%;height:auto}
+.chapter-chart #venue-chart svg,.chapter-chart #migration-chart svg{min-width:520px}
+.chapter-chart #near-network svg{min-width:650px}
+.chapter-chart svg .chart-pick:focus-visible rect{stroke:var(--omni-blue);stroke-width:1}
+.chapter-chart svg .chart-pick:focus-visible circle{stroke:var(--ink);stroke-width:2}
+.community-map{overflow:auto}
+.community-map table{width:100%;min-width:630px;border-spacing:6px;table-layout:fixed}
+.community-map th{font-size:13px;color:var(--ink-2);text-align:left;line-height:1.25}
+.community-map tbody th{font-weight:650;white-space:nowrap}
+.community-map td{padding:0}
+.community-map td button{width:100%;height:35px;border-radius:5px;border:1px solid #18487818;vertical-align:middle}
+.community-map td button:hover{outline:2px solid var(--omni-violet)}
+@media(max-width:760px){.deck-menu ol{top:auto;right:0;bottom:34px;transform:none}.chapter-steps{grid-template-columns:minmax(0,1fr);gap:10px}.chapter-steps button{min-height:0;padding:14px}.chapter-chart{padding:12px}.chapter-controls label select{font-size:16px}.chapter-chart figcaption{font-size:13px}}
+.pan-note{display:none}
+@media(max-width:760px){.pan-note{display:block;color:var(--dim-text);font-size:12px;margin:4px 0 10px}.chapter-chart #near-network svg{min-width:0}}

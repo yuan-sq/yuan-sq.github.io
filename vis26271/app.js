@@ -121,7 +121,7 @@ function near(e){
  for(const x of lastPoints){const z=(xx-x.x)**2+(yy-x.y)**2;if(z<dist){p=x.p;dist=z;}}
  return [p,xx,yy,r];
 }
-function drill(next){reset(next);deckGo(2);$('start').focus({preventScroll:true});}
+function drill(next){reset(next);goChapter('explore');$('start').focus({preventScroll:true});}
 function evidence(){
  const select=$('team'), renderTeam=()=>{
   const t=d.teams.find(r=>r[0]===Number(select.value))||d.teams[0], host=$('team-list');
@@ -166,9 +166,9 @@ async function start(){
  $('matrix-all').onclick=()=>{s.all=!s.all;refresh();};
  $('atlas').onmousemove=e=>{const [p,x,y,r]=near(e), t=$('map-tip');t.hidden=!p;if(p){t.textContent=p.raw[P.yr]+' · '+p.raw[P.title];t.style.left=Math.max(5,Math.min(x+9,r.width-230))+'px';t.style.top=Math.max(5,y-35)+'px';}};
  $('atlas').onmouseleave=()=>{$('map-tip').hidden=true;};$('atlas').onclick=e=>{const [p]=near(e);if(!p)return;s.paper=p.id;lastPoints=points($('atlas'),false);paperDetail();};
- for(const b of document.querySelectorAll('[data-story]')) b.onclick=()=>{if(b.dataset.story==='volume')reset({t:7,a:1990,b:2000});if(b.dataset.story==='llm')reset({t:23,a:2021,b:2025});if(b.dataset.story==='citation')reset({pair:[23,32]});deckGo(2);$('start').focus({preventScroll:true});};
+ for(const b of document.querySelectorAll('[data-story]')) b.onclick=()=>{if(b.dataset.story==='volume')reset({t:7,a:1990,b:2000});if(b.dataset.story==='llm')reset({t:23,a:2021,b:2025});if(b.dataset.story==='citation')reset({pair:[23,32]});goChapter('explore');$('start').focus({preventScroll:true});};
  new ResizeObserver(()=>{points($('hero-map'),true);lastPoints=points($('atlas'),false);}).observe($('atlas'));
- points($('hero-map'),true);refresh();evidence();drawTrend();drawVisualBrief();$('sources-download').onclick=downloadSources;
+ points($('hero-map'),true);refresh();evidence();drawTrend();drawVisualBrief();drawExpansion();$('sources-download').onclick=downloadSources;
 }
 start().catch(e=>{$('status').textContent='图谱加载失败，请刷新。';console.error(e);});
 
@@ -182,7 +182,9 @@ function showCurrent(i){
  $('page-current').textContent=String(i+1).padStart(2,'0');
  $('page-total').textContent=String(deckSlides.length).padStart(2,'0');
  $('prev-slide').disabled=i===0;$('next-slide').disabled=i===deckSlides.length-1;
- deckLinks.forEach((a,j)=>{if(j===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+ const active=deckSlides[i].dataset.nav||deckSlides[i].id;
+ deckLinks.forEach(a=>{if(a.hash==='#'+active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+ for(const a of $('deck-index').querySelectorAll('a')){if(a.hash==='#'+deckSlides[i].id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}
 }
 function deckGo(i,{hash=true,smooth=true}={}){
  const target=deckSlides[i];if(!target)return;showCurrent(i);
@@ -190,6 +192,7 @@ function deckGo(i,{hash=true,smooth=true}={}){
  const motion=smooth&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant';
  target.scrollIntoView({behavior:motion,block:'start'});
 }
+function goChapter(id){deckGo(deckSlides.findIndex(x=>x.id===id));}
 function deckFromHash(){const i=deckSlides.findIndex(x=>location.hash==='#'+x.id);if(i>=0)deckGo(i,{hash:false,smooth:false});else if(!location.hash)deckGo(0,{hash:false,smooth:false});}
 for(const a of document.querySelectorAll('a[href^="#"]'))a.addEventListener('click',e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
@@ -213,7 +216,7 @@ window.addEventListener('scroll',()=>{
  });
 },{passive:true});
 window.addEventListener('hashchange',deckFromHash);
-showCurrent(0);if(location.hash)requestAnimationFrame(deckFromHash);
+setupDeckMenu();showCurrent(0);if(location.hash)requestAnimationFrame(deckFromHash);
 
 function drawTrend(){
  const groups=[7,23,32], lines=['#ef476f','#00a890','#934bed'];
@@ -351,4 +354,161 @@ function drawVisualBrief(){
  ]){
   const svg0=briefSVG($(id),115,43,label);svg0.append(svg('path',{d:shape,stroke:color,fill:'none','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
  }
+}
+
+/* Additional presentation chapters. Each chart is a new projection of data
+   already loaded by the coordinated workbench. */
+function setupDeckMenu(){
+ const labels=['封面','数据与方法','演示路线','联动图谱','会场构成','主题演化','分期对比','核心团队','团队主题图','桥梁论文','引文邻域','三条发现','总结'];
+ deckSlides.forEach((slide,i)=>{
+  const li=node('li'),a=node('a',labels[i]);a.href='#'+slide.id;
+  a.prepend(node('span',String(i+1).padStart(2,'0')));
+  a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();$('deck-index').closest('details').open=false;deckGo(i);};
+  li.append(a);$('deck-index').append(li);
+ });
+}
+function drawExpansion(){
+ document.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{
+  const p=b.dataset.visit;
+  drill(p==='early'?{a:1990,b:2000,t:7}:p==='late'?{a:2021,b:2025,t:7}:{});
+ });
+ initVenues();initMigration();drawCommunity();initNeighborhood();
+}
+function initVenues(){
+ const venues=['Vis','InfoVis','SciVis','VAST'], shades=['#184878','#00a890','#f28e2b','#934bed'];
+ const by=ys.map(y=>venues.map(v=>papers.filter(p=>p.raw[P.yr]===y&&p.raw[P.venue]===v).length));
+ const host=$('venue-key');
+ venues.forEach((v,j)=>{const bit=node('i');bit.style.background=shades[j];const b=node('button');b.type='button';b.append(bit,document.createTextNode(v));b.onclick=()=>drill({v});host.append(b);});
+ function redraw(){
+  const normalized=$('venue-mode').value==='share',W=900,H=315,left=51,top=19,base=278,step=23;
+  const cap=normalized?1:Math.ceil(Math.max(...by.map(v=>v.reduce((a,b)=>a+b,0)))/50)*50;
+  const g=briefSVG($('venue-chart'),W,H,'IEEE VIS 语料的年度会场构成');g.setAttribute('role','group');
+  for(let i=0;i<=4;i++){const q=i*cap/4,Y=base-(base-top)*i/4;g.append(svg('line',{x1:left,x2:W-14,y1:Y,y2:Y,stroke:briefColors.line}));caption(g,left-8,Y+4,normalized?Math.round(q*100)+'%':Math.round(q),{'text-anchor':'end','font-size':12});}
+  by.forEach((row,i)=>{
+   const total=row.reduce((a,b)=>a+b,0),pos=left+4+i*step;
+   const label=ys[i]+' 年 · '+row.map((v,j)=>venues[j]+' '+v+' 篇').join(' · ');
+   const stack=activate(exact(svg('g',{'data-venue-year':ys[i]}),label),label,()=>drill({a:ys[i],b:ys[i]}));
+   stack.append(svg('rect',{x:pos,y:top,width:step,height:base-top,fill:'transparent'}));
+   let y=base;
+   row.forEach((n,j)=>{const h=(base-top)*(normalized?n/(total||1):n)/cap;if(!n)return;y-=h;stack.append(svg('rect',{x:pos+1,y,width:step-4,height:h,fill:shades[j],stroke:'white','stroke-width':.3}));});
+   g.append(stack);
+   if(i%5===0)caption(g,pos+9,302,ys[i],{'text-anchor':'middle','font-size':11});
+  });
+ }
+ $('venue-mode').onchange=redraw;redraw();
+}
+function initMigration(){
+ const eras=[[1990,2000],[2001,2010],[2011,2020],[2021,2025]];
+ for(const id of ['period-a','period-b'])options($(id),eras.map(([a,b],i)=>[i,a+'–'+b]));
+ $('period-a').value=0;$('period-b').value=3;
+ const host=$('migration-key');
+ function redraw(change){
+  let a=+$('period-a').value,b=+$('period-b').value;
+  if(a===b){
+   if(change?.target.id==='period-a'){b=(a+1)%eras.length;$('period-b').value=b;}
+   else {a=(b+eras.length-1)%eras.length;$('period-a').value=a;}
+  }
+  const [A,B]=[eras[a],eras[b]], counts=t=>[topicSlice(t,...A),topicSlice(t,...B)];
+  const M=topics.filter(t=>t>=0).map(t=>({t,v:counts(t)})).sort((x,y)=>(y.v[0][0]+y.v[1][0])-(x.v[0][0]+x.v[1][0])).slice(0,7);
+  const g=briefSVG($('migration-chart'),900,338,'比较两个时期最活跃主题的论文份额');g.setAttribute('role','group');
+  const L=192,R=730,Y0=40,Y1=280;
+  const cap=Math.ceil(20*Math.max(...M.flatMap(x=>x.v.map(([n,total])=>n/(total||1)))))/20||.1;
+  const y=v=>Y1-(Y1-Y0)*v/cap;
+  for(let i=0;i<=4;i++){const v=i*cap/4,Y=y(v);g.append(svg('line',{x1:L,x2:R,y1:Y,y2:Y,stroke:briefColors.line}));caption(g,L-9,Y+4,Math.round(v*100)+'%',{'text-anchor':'end','font-size':12});}
+  caption(g,L,318,A.join('–'),{'text-anchor':'middle','font-weight':700});caption(g,R,318,B.join('–'),{'text-anchor':'middle','font-weight':700});
+  host.replaceChildren();
+  for(const {t,v} of M){
+   const q=v.map(([n,k])=>n/(k||1)),line='M'+L+' '+y(q[0])+'L'+R+' '+y(q[1]), action=()=>drill({t});
+   const label=name(t)+'：'+v.map(([n,k],i)=>(i?B:A).join('–')+' '+n+'/'+k+'（'+(100*q[i]).toFixed(2)+'%）').join('；');
+   const mark=activate(exact(svg('g'),label),label,action);
+   mark.append(svg('path',{d:line,stroke:'transparent','stroke-width':20}),svg('path',{d:line,stroke:color(t),'stroke-width':2.8,fill:'none'}),
+    ...[L,R].map((x,i)=>svg('circle',{cx:x,cy:y(q[i]),r:5,fill:color(t),stroke:'white','stroke-width':1.25})));
+   g.append(mark);
+   const bt=node('button'),bit=node('i');bt.type='button';bit.style.backgroundColor=color(t);bt.append(bit,document.createTextNode(name(t)));bt.onclick=action;host.append(bt);
+  }
+ }
+ $('period-a').onchange=redraw;$('period-b').onchange=redraw;redraw();
+}
+function drawCommunity(){
+ const rr=d.teams.slice(0,8),sum=new Map();
+ rr.forEach(t=>t[7].forEach(([id,n])=>sum.set(id,(sum.get(id)||0)+n)));
+ const cc=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,7).map(([id])=>id);
+ const tbl=node('table'),head=node('thead'),hr=node('tr');hr.append(node('th','社区 / 主题'));
+ for(const id of cc){const th=node('th',name(id));th.scope='col';hr.append(th);}head.append(hr);tbl.append(head);
+ const tb=node('tbody');
+ for(const [id,authors,paper,assigned,,, ,split] of rr){
+  const row=node('tr'),label=node('th','社区 '+id);label.scope='row';label.title=authors+' 名作者；'+assigned+' / '+paper+' 篇已归类';row.append(label);
+  const rrMap=new Map(split.map(([topic,n,p])=>[topic,[n,p]]));
+  for(const t of cc){
+   const td=node('td'),bt=node('button'),[n,p]=rrMap.get(t)||[0,0];
+   const name0='社区 '+id+' · '+name(t)+' · '+n+' 篇（'+(p*100).toFixed(1)+'%）';
+   bt.type='button';bt.title=name0;bt.setAttribute('aria-label',name0);
+   bt.style.background='color-mix(in srgb, #934bed '+Math.round(Math.min(1,p/.55)*100)+'%, #f6f8fa)';
+   bt.onclick=()=>{$('team').value=String(id);$('team').dispatchEvent(new Event('change'));drill({t});};
+   td.append(bt);row.append(td);
+  }tb.append(row);
+ }tbl.append(tb);$('community-map').replaceChildren(tbl);
+}
+function initNeighborhood(){
+ const bridges=d.bridges.slice(0,10).map(([id])=>papers[id]);
+ options($('near-paper'),bridges.map(p=>[p.id,p.raw[P.title]]));
+ function redraw(){
+  const id=+$('near-paper').value,p=papers[id],outgoing=$('near-direction').value==='out';
+  const nei=d.edges.filter(([a,b])=>outgoing?a===id:b===id).map(([a,b])=>papers[outgoing?b:a])
+   .sort((a,b)=>b.raw[P.in]-a.raw[P.in]||a.id-b.id).slice(0,5);
+  const media=window.matchMedia('(max-width:760px)');
+  if(media.matches){drawSmallNeighborhood(p,nei,outgoing);return;}
+  const g=briefSVG($('near-network'),900,Math.max(240,67*nei.length),'论文局部引文图');g.setAttribute('role','group');
+  const cx=268,cy=Math.max(120,67*nei.length/2), R=566;
+  if(!nei.length)caption(g,R,cy,'此方向无语料内论文',{fill:briefColors.ink});
+  const link=row=>drill({t:row.raw[P.tp],q:row.raw[P.doi],paper:row.id});
+  function shorten(s,n){return s.length>n?s.slice(0,n-1)+'…':s;}
+  for(const [i,o] of nei.entries()){
+   const y=34+i*67, shade=color(o.raw[P.tp]), end=outgoing?R-11:cx+10;
+   g.append(svg('path',{d:'M'+cx+' '+cy+' C'+(cx+90)+' '+cy+' '+(R-92)+' '+y+' '+R+' '+y,stroke:shade,'stroke-opacity':.64,'stroke-width':2.6,fill:'none'}));
+   if(outgoing)g.append(svg('polygon',{points:(end+10)+','+y+' '+(end-5)+','+(y-6)+' '+(end-5)+','+(y+6),fill:shade}));
+   const choose=activate(exact(svg('g'),o.raw[P.title]),o.raw[P.title],()=>link(o));
+   choose.append(svg('rect',{x:R-10,y:y-23,width:327,height:47,rx:5,fill:'#f6f8fa',stroke:'#dfe5eb'}),svg('circle',{cx:R,cy:y,r:7,fill:shade}));
+   caption(choose,R+15,y-1,shorten(o.raw[P.title],44),{'font-size':12,fill:briefColors.ink,'font-weight':650});
+   caption(choose,R+15,y+14,o.raw[P.yr]+' · '+shorten(name(o.raw[P.tp]),17),{'font-size':11});
+   g.append(choose);
+  }
+  const self=activate(exact(svg('g'),p.raw[P.title]),p.raw[P.title],()=>link(p));
+  self.append(svg('rect',{x:16,y:cy-40,width:250,height:80,rx:7,fill:'#edf3f7',stroke:'#184878'}));
+  const t=p.raw[P.title],cut=t.length>31?t.lastIndexOf(' ',31):t.length;
+  caption(self,28,cy-9,shorten(t.slice(0,Math.max(cut,28)),31),{'font-size':14,fill:briefColors.navy,'font-weight':700});
+  if(t.length>Math.max(cut,28))caption(self,28,cy+11,shorten(t.slice(Math.max(cut,28)).trim(),31),{'font-size':14,fill:briefColors.navy,'font-weight':700});
+  caption(self,28,cy+28,p.raw[P.yr]+' · 中心论文',{'font-size':11});
+  if(!outgoing&&nei.length)self.append(svg('polygon',{points:'267,'+cy+' 280,'+(cy-6)+' 280,'+(cy+6),fill:briefColors.navy}));
+  g.append(self);
+ }
+ $('near-paper').onchange=redraw;$('near-direction').onchange=redraw;window.matchMedia('(max-width:760px)').addEventListener('change',redraw);redraw();
+}
+function drawSmallNeighborhood(p,neighbors,outgoing){
+ const link=row=>drill({t:row.raw[P.tp],q:row.raw[P.doi],paper:row.id});
+ const g=briefSVG($('near-network'),390,Math.max(180,107+neighbors.length*64),'论文局部引文图');g.setAttribute('role','group');
+ function wrapWords(t){
+  const k=t.length>38?t.lastIndexOf(' ',38):t.length, first=t.slice(0,k>17?k:38);
+  const rest=t.slice(first.length).trim();
+  return [first,rest.length>37?rest.slice(0,36)+'…':rest];
+ }
+ function box(row,x,y,w,central){
+  const shade=central?briefColors.navy:color(row.raw[P.tp]);
+  const q=activate(exact(svg('g'),row.raw[P.title]),row.raw[P.title],()=>link(row));
+  q.append(svg('rect',{x,y,width:w,height:53,rx:6,fill:central?'#edf3f7':'#f6f8fa',stroke:shade}));
+  const [a,b]=wrapWords(row.raw[P.title]);
+  caption(q,x+10,y+18,a,{fill:briefColors.ink,'font-size':12,'font-weight':700});
+  if(b)caption(q,x+10,y+33,b,{fill:briefColors.ink,'font-size':12,'font-weight':700});
+  caption(q,x+10,y+46,row.raw[P.yr]+' · '+(central?'中心论文':name(row.raw[P.tp])),{'font-size':10});
+  g.append(q);
+ }
+ for(const [i,n] of neighbors.entries()){
+  const y=94+i*64,shade=color(n.raw[P.tp]),endX=47,Y=y+24;
+  g.append(svg('path',{d:'M 30 59 V '+Y+' H '+endX,fill:'none',stroke:shade,'stroke-width':2}));
+  if(outgoing)g.append(svg('polygon',{points:endX+','+Y+' '+(endX-8)+','+(Y-5)+' '+(endX-8)+','+(Y+5),fill:shade}));
+  box(n,endX,y,338,false);
+ }
+ if(!neighbors.length)caption(g,48,106,'此方向无语料内论文');
+ if(!outgoing&&neighbors.length)g.append(svg('polygon',{points:'30,60 24,72 36,72',fill:briefColors.navy}));
+ box(p,12,6,373,true);
 }
