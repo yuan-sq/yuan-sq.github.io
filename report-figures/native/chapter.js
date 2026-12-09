@@ -1,9 +1,9 @@
 'use strict';
 (() => {
  const root=document.body.dataset.cover==='true';
- const aliases={q1:3,q2:7,q3:12,q4:16,other:16,explore:2,walkthrough:2,venues:3,questions:3,migration:4,teams:7,'community-gallery':8,bridges:12,'citation-near':13,stories:17,'finding-llm':3,'finding-citation':13,closing:23};
+ const aliases={q1:3,q2:7,q3:13,q4:16,other:16,explore:2,walkthrough:2,venues:3,questions:3,migration:4,teams:7,'community-gallery':8,bridges:13,'citation-near':13,stories:17,'finding-llm':3,'finding-citation':13,closing:23};
  function redirect(){const h=location.hash.slice(1), m=/^figure-(0[1-9]|1[0-9]|2[0-3])$/.exec(h);const n=aliases[h]||(m&&Number(m[1]));
- if(n&&![1,9,15,18].includes(n))location.replace('./report-figures/figure-'+String(n).padStart(2,'0')+'.html');}
+ if(n&&![1,9,12,15,18].includes(n))location.replace('./report-figures/figure-'+String(n).padStart(2,'0')+'.html');}
  if(root){redirect();window.addEventListener('hashchange',redirect);}
  document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,button,[contenteditable],summary'))return;
