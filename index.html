@@ -1,82 +1,104 @@
 <!DOCTYPE html>
 <html lang="zh-Hans">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="description" content="袁晟棋的个人主页，收录可视化与计算机视觉论文图谱和课程笔记。" />
-        <meta name="author" content="袁晟棋" />
-        <title>袁晟棋的个人主页</title>
-        <!-- Based on Start Bootstrap Freelancer v7.0.7, MIT. See assets/LICENSE.txt. -->
-        <script>
-        // Preserve bookmarks and report URLs from the original IEEE VIS site.
-        function legacyAtlas(){
-          if(/^#(home|semantic|topics|fusion|bursts|words|drift|teams|compare|teammap|tju|diversity|macro|cite|matrix|bridges|neighbors|removal|age|similarity|awards|cases|library|method)(?:\?|$)/.test(location.hash)) location.replace('vis/'+location.search+location.hash)
+  <head>
+    <meta charset="utf-8">
+    <title>袁晟棋的个人主页</title>
+    <meta name="author" content="袁晟棋">
+    <meta name="description" content="袁晟棋的个人主页，收录可视化与计算机视觉论文图谱和课程笔记。">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <!-- Homepage adapted from https://github.com/jonbarron/jonbarron.github.io (f3bcbc2f). -->
+    <!-- Ringed planet by Microsoft Fluent Emoji. See assets/planet-LICENSE.txt. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/planet-32.png?v=4157e2e2b0">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/planet.svg?v=c13e139a30">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/planet-180.png?v=04f821be67">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="stylesheet.css?v=afc46ede98">
+    <link rel="stylesheet" href="assets/home.css?v=c42cd24549">
+    <script>
+      // Preserve bookmarks and report URLs from the original IEEE VIS site.
+      function legacyAtlas() {
+        if (/^#(home|semantic|topics|fusion|bursts|words|drift|teams|compare|teammap|tju|diversity|macro|cite|matrix|bridges|neighbors|removal|age|similarity|awards|cases|library|method)(?:\?|$)/.test(location.hash)) {
+          location.replace('vis/' + location.search + location.hash);
         }
-        legacyAtlas();addEventListener('hashchange',legacyAtlas);
-        </script>
-        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231671b9'/%3E%3Ctext x='20' y='30' text-anchor='middle' font-size='28' fill='white'%3E%E8%A2%81%3C/text%3E%3C/svg%3E">
-        <link href="assets/freelancer.css?v=8ac9f7035a" rel="stylesheet">
-        <link href="assets/home.css?v=88ecf99198" rel="stylesheet">
-        <script src="cv/lens.js?v=728af12b21" defer></script>
-        <script src="assets/cover.js?v=85919b8cfc" defer></script>
-        <script src="assets/home.js?v=5b3104de9b" defer></script>
-    </head>
-    <body id="page-top">
-        <main class="container">
-            <header class="masthead text-center">
-                <h1 class="masthead-heading">袁晟棋</h1>
-            </header>
-            <section class="page-section portfolio" id="projects" aria-labelledby="project-title">
-                <h2 class="page-section-heading" id="project-title" lang="en">Projects</h2>
-                <article class="row project">
-                    <a class="portfolio-item vis" href="vis/" aria-label="打开国际可视化大会论文图谱">
-                        <canvas id="visArt" aria-hidden="true"></canvas>
-                    </a>
-                    <div class="project-info">
-                        <h3><a href="vis/">国际可视化大会论文图谱</a></h3>
-                        <p class="scope">1990—2025 年，4,008 篇论文，33 个研究主题</p>
-                        <p>从主题演化、作者合作和论文引用三个角度看可视化研究。2021—2025 年，语言模型与自然语言接口方向的论文引用交互与评估方向的论文 76 次，反向引用仅 6 次。</p>
-                        <nav class="links" aria-label="可视化大会论文图谱入口">
-                            <a href="vis/">项目主页</a>
-                            <a href="vis/#topics">主题演化</a>
-                            <a href="vis/#teams">合作网络</a>
-                            <a href="vis/#cite?lo=2021&amp;t=23&amp;story=2&amp;step=0">双向引用</a>
-                        </nav>
-                    </div>
-                </article>
-                <article class="row project">
-                    <a class="portfolio-item cv" href="cv/" aria-label="打开计算机视觉论文图谱">
-                        <canvas id="cvArt" data-lens-mode="card" aria-hidden="true"></canvas>
-                    </a>
-                    <div class="project-info">
-                        <h3><a href="cv/">计算机视觉论文图谱</a></h3>
-                        <p class="scope">2013—2025 年，32,038 篇论文，58 个研究主题</p>
-                        <p>通过语义地图和年度趋势，比较三大计算机视觉会议中的研究方向。2024 年，视觉语言方向的论文数首次超过视频动作识别方向，分别为 341 篇和 224 篇。</p>
-                        <nav class="links" aria-label="计算机视觉论文图谱入口">
-                            <a href="cv/">项目主页</a>
-                            <a href="cv/#semantic">语义地图</a>
-                            <a href="cv/#trend?topic=35&amp;year=2024">年度对照</a>
-                            <a href="cv/#teams">学者与社群</a>
-                        </nav>
-                    </div>
-                </article>
-            </section>
-            <section class="page-section notes" id="notes" aria-labelledby="notes-title">
-                <h2 class="page-section-heading" id="notes-title" lang="en">My Notes</h2>
-                <ul>
-                    <li><a href="notes/csapp/csapp.html">计算机系统基础（1 和 2）</a></li>
-                    <li><a href="notes/formal%20methods/fm.html">形式化方法</a></li>
-                    <li><a href="https://tjucic.notion.site/osnote" target="_blank" rel="noopener">操作系统</a></li>
-                    <li><a href="https://tjucic.notion.site/jiwangnotes" target="_blank" rel="noopener">计算机网络</a></li>
-                    <li><a href="https://tjucic.notion.site/databasenotes" target="_blank" rel="noopener">数据库系统</a></li>
-                    <li><a href="https://funky-dolphin-763.notion.site/maogai?source=copy_link" target="_blank" rel="noopener">毛泽东思想和中国特色社会主义概论</a></li>
-                </ul>
-            </section>
-            <footer class="links" aria-label="页脚">
-                <a href="https://github.com/StartBootstrap/startbootstrap-freelancer">网页模板</a>
-                <a href="assets/LICENSE.txt">开源许可</a>
-                <a href="#page-top">回到顶部</a>
-            </footer>
-        </main>
-    </body>
+      }
+      legacyAtlas();
+      addEventListener('hashchange', legacyAtlas);
+    </script>
+    <script src="cv/lens.js?v=728af12b21" defer></script>
+    <script src="assets/cover.js?v=164d08d83c" defer></script>
+    <script src="assets/home.js?v=f11c98ea34" defer></script>
+  </head>
+
+  <body id="page-top">
+    <main class="page">
+      <header class="bio">
+        <div class="bio-text">
+          <h1 class="name">袁晟棋</h1>
+        </div>
+      </header>
+
+      <section id="projects" aria-labelledby="project-title">
+        <div class="section-header">
+          <h2 id="project-title" lang="en">Projects</h2>
+        </div>
+        <div class="papers">
+          <article class="paper">
+            <div class="paper-media">
+              <a class="one" href="vis/" aria-label="打开国际可视化大会论文图谱">
+                <canvas id="visArt" aria-hidden="true"></canvas>
+              </a>
+            </div>
+            <div class="paper-info">
+              <h3><a href="vis/" class="papertitle">国际可视化大会论文图谱</a></h3>
+              <div class="paper-venue">1990—2025 年，4,008 篇论文，33 个研究主题</div>
+              <nav class="paper-links" aria-label="可视化大会论文图谱入口">
+                <a href="vis/">项目主页</a> /
+                <a href="vis/#topics">主题演化</a> /
+                <a href="vis/#teams">合作网络</a> /
+                <a href="vis/#cite?lo=2021&amp;t=23&amp;story=2&amp;step=0">双向引用</a>
+              </nav>
+              <p class="paper-desc">从主题演化、作者合作和论文引用三个角度看可视化研究。2021—2025 年，语言模型与自然语言接口方向的论文引用交互与评估方向的论文 76 次，反向引用仅 6 次。</p>
+            </div>
+          </article>
+
+          <article class="paper">
+            <div class="paper-media">
+              <a class="one" href="cv/" aria-label="打开计算机视觉论文图谱">
+                <canvas id="cvArt" data-lens-mode="card" aria-hidden="true"></canvas>
+              </a>
+            </div>
+            <div class="paper-info">
+              <h3><a href="cv/" class="papertitle">计算机视觉论文图谱</a></h3>
+              <div class="paper-venue">2013—2025 年，32,038 篇论文，58 个研究主题</div>
+              <nav class="paper-links" aria-label="计算机视觉论文图谱入口">
+                <a href="cv/">项目主页</a> /
+                <a href="cv/#semantic">语义地图</a> /
+                <a href="cv/#trend?topic=35&amp;year=2024">年度对照</a> /
+                <a href="cv/#teams">学者与社群</a>
+              </nav>
+              <p class="paper-desc">通过语义地图和年度趋势，比较三大计算机视觉会议中的研究方向。2024 年，视觉语言方向的论文数首次超过视频动作识别方向，分别为 341 篇和 224 篇。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-header" id="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title" lang="en">My Notes</h2>
+        <ul>
+          <li><a href="notes/csapp/csapp.html">计算机系统基础（1 和 2）</a></li>
+          <li><a href="notes/formal%20methods/fm.html">形式化方法</a></li>
+          <li><a href="https://tjucic.notion.site/osnote" target="_blank" rel="noopener">操作系统</a></li>
+          <li><a href="https://tjucic.notion.site/jiwangnotes" target="_blank" rel="noopener">计算机网络</a></li>
+          <li><a href="https://tjucic.notion.site/databasenotes" target="_blank" rel="noopener">数据库系统</a></li>
+          <li><a href="https://funky-dolphin-763.notion.site/maogai?source=copy_link" target="_blank" rel="noopener">毛泽东思想和中国特色社会主义概论</a></li>
+        </ul>
+      </section>
+
+      <footer class="site-footer">
+        网页模板来自 <a href="https://github.com/jonbarron/jonbarron.github.io" lang="en">Jon Barron</a> &nbsp;/&nbsp;
+        <a href="#page-top">回到顶部</a>
+      </footer>
+    </main>
+  </body>
 </html>

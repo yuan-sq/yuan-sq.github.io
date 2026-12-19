@@ -1,8 +1,7 @@
 function renderVisCover(canvas){
- const ctx=canvas.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
- const w=canvas.clientWidth,h=canvas.clientHeight,small=false, cx=w*(small?.52:.71), cy=h*(small?.64:.521), radius=small?Math.min(w*.435,h*.315):Math.min(w*.28,h*.50);
- canvas.width=w*dpr; canvas.height=h*dpr;
- ctx.scale(dpr,dpr);
+ // Draw at a fixed resolution so the square preview keeps the same star density on phones.
+ const ctx=canvas.getContext('2d'),w=320,h=320,cx=w*.51,cy=h*.521,radius=w*.36;
+ canvas.width=w; canvas.height=h;
  let seed=26071;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const {sin,cos,PI}=Math,tau=PI*2,gauss=()=>Math.sqrt(-2*Math.log(1-rand()))*cos(tau*rand());
  const colors=['#ffb993','#ff9cc1','#f18af7','#b288ff','#7592ff','#608bff','#4ccaff','#78faff','#739aff','#9880ff','#b582fe','#ffc1ba'];
@@ -24,7 +23,7 @@ function renderVisCover(canvas){
  }
  for(let j=0;j<5400;j++){
   const x=rand()*w,y=rand()*h;
-  ctx.fillStyle='#a3b7ff';ctx.globalAlpha=rand()**4*.51*(small?1:Math.min(1,x/w*1.45));ctx.beginPath();ctx.arc(x,y,rand()**5*.87+.24,0,7);ctx.fill()
+  ctx.fillStyle='#a3b7ff';ctx.globalAlpha=rand()**4*.51;ctx.beginPath();ctx.arc(x,y,rand()**5*.87+.24,0,7);ctx.fill()
  }
  const gradient=ctx.createLinearGradient(cx-radius*.87,cy+radius*.45,cx+radius*.94,cy-radius*.54);
  ['#57ecff','#4785ff','#8862ff','#cb85ff','#ff8eaa','#ffc99b'].forEach((c,i)=>gradient.addColorStop(i/5,c));
