@@ -1,7 +1,8 @@
 function renderVisCover(canvas){
- // Draw at a fixed resolution so the square preview keeps the same star density on phones.
- const ctx=canvas.getContext('2d'),w=320,h=320,cx=w*.51,cy=h*.521,radius=w*.36;
- canvas.width=w; canvas.height=h;
+ // Use the same 16:9 frame as the thumbnail, with extra detail for high-DPI screens.
+ const ctx=canvas.getContext('2d'),w=448,h=252,cx=w*.51,cy=h*.521,radius=h*.48;
+ canvas.width=w*2; canvas.height=h*2;
+ ctx.scale(2,2);
  let seed=26071;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const {sin,cos,PI}=Math,tau=PI*2,gauss=()=>Math.sqrt(-2*Math.log(1-rand()))*cos(tau*rand());
  const colors=['#ffb993','#ff9cc1','#f18af7','#b288ff','#7592ff','#608bff','#4ccaff','#78faff','#739aff','#9880ff','#b582fe','#ffc1ba'];

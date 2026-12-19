@@ -11,9 +11,13 @@
 .paper-desc { margin-top: 10px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Fit the local artwork into the template's square thumbnails. */
+/* Keep both project previews in the same landscape frame. */
+.paper { grid-template-columns: 38% minmax(0, 1fr); }
 .paper-media .one {
   display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   background: radial-gradient(ellipse at center, #261d47, #080b17 75%);
   overflow: hidden;
   border-radius: 8px;
@@ -44,18 +48,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 640px) {
   .bio-text { padding-block: 20px; }
-  .paper { align-items: start; }
+  .papers { gap: 30px; }
+  .paper { padding: 0 16px; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .paper-media, .paper-info { padding: 0; }
   .paper-info h3 { font-size: 15px; }
   #notes ul { grid-template-columns: 1fr; gap: 10px; }
-}
-@media (max-width: 520px) {
-  .paper { padding: 0 16px; gap: 10px 14px; grid-template-columns: 88px minmax(0, 1fr); }
-  .paper-media, .paper-info { padding: 0; }
-  .paper-info { display: contents; }
-  .paper-media { grid-row: 1 / span 2; }
-  .paper-info h3 { margin: 0; align-self: end; }
-  .paper-venue { align-self: start; }
-  .paper-links, .paper-desc { grid-column: 1 / -1; margin: 0; }
-  .one { width: 88px; height: 88px; }
-  .papers { gap: 30px; }
 }
