@@ -1,0 +1,46 @@
+:root[data-venue=acl]{--accent:#ffb371;--second:#ff7c94;--bar:65px}
+.intro h1 em{padding-left:.024em}
+.intro h1{letter-spacing:-.06em;font-size:clamp(88px,9.5vw,169px);line-height:1.1}
+.intro h2{font-size:clamp(22px,2.34vw,50px)}
+.logo i{border-radius:70% 20% 25%;transform:rotate(43deg);background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 2px,#12081166 2px 3px),linear-gradient(125deg,var(--second),var(--accent))}
+#rail{padding-block:9px}
+#rail a{height:clamp(29px,4.5vh,45px)}
+#rail strong{height:clamp(25px,3.55vh,38px)}
+.acl-prize{color:var(--accent);font-size:14px}
+.acl-extra{display:block;color:var(--accent);font-size:14px;margin-top:13px}
+.mn details{color:var(--muted);font-size:14px}
+.mn summary{cursor:pointer;color:var(--accent);width:fit-content}
+.mn details[open] summary{margin-bottom:9px}
+.ac-volumes{max-height:240px;overflow:auto;scrollbar-width:thin}
+.ac-volumes div{padding:4px;border-top:1px solid var(--line)}
+.ac-volumes span{min-width:55px;display:inline-block}
+.mxc-key{flex-wrap:wrap;row-gap:6px}
+.mxc .mxc-rows .mxc-row{width:100%;text-align:left;padding-block:7px}
+.mxc .mxc-row:is(button):is(:hover,:focus-visible){background:color-mix(in srgb,var(--mxc-c) 7%,transparent);color:var(--ink)}
+button.mxc-row .mxc-values span:last-child{color:var(--mxc-c)}
+.ac-other-note,.ac-other-list{color:var(--muted);font-size:14px}
+.ac-other-list{margin-top:13px}
+.ac-other-list a{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;gap:9px;padding:12px 0;border-top:1px solid var(--line);color:var(--accent);overflow-wrap:anywhere;align-items:baseline}
+.ac-other-list a span{color:var(--ink)}
+.ac-other-list a small{color:var(--muted)}
+.ac-other-list a:hover span{color:var(--accent)}
+@media(max-width:990px){
+ :root[data-venue=acl]{--bar:60px}
+ #rail{padding-block:6px}#rail a{height:35px}
+ .intro h1{font-size:10.5vw}
+}
+@media(min-width:621px) and (max-width:815px){.mxc-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .intro h1{font-size:clamp(55px,13vw,87px)}
+ .intro h2{font-size:clamp(18px,4.8vw,27px)}
+ .mxc-chart text{font-size:10px}
+}
+@media(max-width:470px){
+ .track span:not(:first-child):not(:last-child){display:none}
+ .track span:nth-child(4),.track span:nth-child(7){display:block!important}
+}
+@media(max-height:680px) and (min-width:1000px){
+ .intro h1{font-size:clamp(72px,15svh,105px);margin-top:12px}
+ .stats{margin:22px 0}
+ .intro h2{font-size:clamp(21px,2vw,29px)}
+}

@@ -2,15 +2,16 @@
 'use strict';
 const $=id=>document.getElementById(id),M=window.ML,D=window.ML_DATA,summary=window.ML_SUMMARY;
 D.topics=summary.topics;
-const V=M.views,venue=D.key,focus=venue==='icml'?'cohorts':'tracks';
-const zh={icml:'国际机器学习大会',iclr:'国际学习表征会议',neurips:'神经信息处理系统大会'}[venue];
+const V=M.views,venue=D.key,acl=venue==='acl',focus=acl?'formats':venue==='icml'?'cohorts':'tracks';
+const zh={acl:'计算语言学协会年会',icml:'国际机器学习大会',iclr:'国际学习表征会议',neurips:'神经信息处理系统大会'}[venue];
 const pages={
  home:['总览','Overview'],annual:['年度纵览','Annual review'],trend:['主题演化','Topic evolution'],
  topics:['主题图鉴','Topic index'],matrix:['主题交叉','Topic intersections'],
  terms:['术语消长','Term dynamics'],pairs:['词组共现','Word co-occurrence'],
  teams:['合作网络','Coauthorship'],scale:['合作规模','Team size'],
- [focus]:({icml:['作者回访','Author cohorts'],iclr:['展示类型','Presentation formats'],neurips:['论文赛道','Publication tracks']})[venue],
- compare:['三会对照','Across conferences'],papers:['论文检索','Paper library'],
+ [focus]:({acl:['长短文对照','Long & short papers'],icml:['作者回访','Author cohorts'],iclr:['展示类型','Presentation formats'],neurips:['论文赛道','Publication tracks']})[venue],
+ ...(acl?{languages:['语言版图','Languages in titles'],awards:['获奖论文','Awarded papers']}:{}),
+ compare:[acl?'四会对照':'三会对照','Across conferences'],papers:['论文检索','Paper library'],
  cases:['研究发现','Findings'],method:['数据与方法','Data & methods']
 };
 const groups={annual:'时间与主题',terms:'论文语言',teams:'作者与团队',[focus]:'会议专题',papers:'发现与查证'};
@@ -66,8 +67,8 @@ function sync(){
 Object.assign(M,{D,S,compare:summary.compare,f,esc,color,go,pick,paper,list});
 const link=(p,body)=>`<a data-ml-nav="${p}" href="${esc(url(p))}" aria-label="${pages[p][0]}" ${p===route?'aria-current="page"':''}>${body}</a>`;
 function hero(){
- const app=$('app'),labels=D.annual.filter((a,i)=>i%(D.last-D.first>20?5:2)===0&&a[0]<D.last-1||a[0]===D.last);
- const hl=D.name==='NeurIPS'?'Neur<em>IPS</em>':D.name.slice(0,2)+'<em>'+D.name.slice(2)+'</em>';
+ const app=$('app'),labels=D.annual.filter((a,i)=>i%(D.last-D.first>20?5:2)===0&&a[0]<D.last-(acl?3:1)||a[0]===D.last);
+ const hl=acl?'A<em>CL</em>':D.name==='NeurIPS'?'Neur<em>IPS</em>':D.name.slice(0,2)+'<em>'+D.name.slice(2)+'</em>';
  app.innerHTML=`<section id="cover"><canvas id="sky" aria-hidden="true"></canvas>
  <a class="return-site" href="../#projects">↖　个人主页</a>
  <div class="intro"><div class="cover-kicker">${D.first} — <span id="endLabel"></span></div>
@@ -79,7 +80,7 @@ function hero(){
  <div>${labels.map(([y])=>`<span style="left:${100*(y-D.first)/(D.last-D.first)}%">${y}</span>`).join('')}</div></div>
  <output id="yearLabel" for="year"></output></div></section>`;
  let timer;
- const art=window.atlasArt($('sky'),venue,{progress:(S.hi-D.first)/(D.last-D.first)});
+ const art=(acl?window.aclArt:window.atlasArt)($('sky'),venue,{progress:(S.hi-D.first)/(D.last-D.first)});
  function show(y){
   const index=y-D.first,[,n,a]=D.annual[index],p=index/(D.last-D.first);
   $('year').value=y;$('year').style.setProperty('--at',(100*p)+'%');$('endLabel').textContent=$('yearLabel').textContent=y;
@@ -116,7 +117,8 @@ async function getData(){
 function filters(){
  const nav=$('filters'),compare=route==='compare';
  if(['cases','method',focus].includes(route)){nav.hidden=true;return}
- const years=which=>D.annual.map(([y])=>`<option ${S[which]===y?'selected':''}>${y}</option>`).join('');
+ const possible=compare&&acl&&S.hi>=2013&&S.lo<=2025?D.annual.filter(([y])=>summary.compare.every(v=>v.rows.some(r=>r[0]===y))):D.annual;
+ const years=which=>possible.map(([y])=>`<option ${Math.min(possible.at(-1)[0],Math.max(S[which],possible[0][0]))===y?'selected':''}>${y}</option>`).join('');
  nav.innerHTML=`<div class="date-pair"><select id="lo" aria-label="起始年">${years('lo')}</select><span>—</span><select id="hi" aria-label="结束年">${years('hi')}</select></div>
  <select id="topic" aria-label="研究主题">${compare?'':'<option value="">全部主题</option>'}${D.topics.map(({name},i)=>`<option value="${i}" ${S.topic===i?'selected':''}>${name}</option>`).join('')}</select>
  ${compare?'':`<form id="find"><input type="search" id="query" value="${esc(S.q)}" maxlength="160" placeholder="检索论文标题" aria-label="检索论文标题"><button type="submit" aria-label="应用标题检索">↵</button></form>
@@ -164,10 +166,14 @@ async function render(path,scroll){
 function paper(i){
  const p=D.papers[i];if(!p)return;
  const [y,title,authors,href,mask]=p;
- const origin=href.startsWith('https://arxiv.org')?'arXiv':venue==='iclr'?'OpenReview':venue==='icml'?'PMLR':'NeurIPS';
+ const origin=acl?'ACL Anthology':href.startsWith('https://arxiv.org')?'arXiv':venue==='iclr'?'OpenReview':venue==='icml'?'PMLR':'NeurIPS';
  const matches=D.topics.map((g,t)=>mask&(1<<t)?`<button data-tag="${t}" style="--chip:${color(t)}">${g.name}</button>`:'').join('');
- $('sheet').innerHTML=`<div class="eyebrow">${D.name} · ${y}</div><h2 id="docTitle">${esc(title)}</h2><h3>论文署名</h3>
+ const format=acl?({l:' · 长文',s:' · 短文'}[D.formats[i]]||''):'';
+ const awards=D.awards?.[i],extra=D.additional?.[i];
+ $('sheet').innerHTML=`<div class="eyebrow">${D.name} · ${y}${format}</div><h2 id="docTitle">${esc(title)}</h2><h3>论文署名</h3>
  <div class="paper-chips">${authors.map(a=>`<button data-person="${a}">${esc(D.authors[a])}</button>`).join('')||'原始记录缺署名'}</div><h3>题名命中的主题</h3><div class="paper-chips">${matches||'未命中当前词表'}</div>
+ ${awards?`<h3>获奖标注</h3><p class="acl-prize">${awards.map(esc).join(' · ')}</p>`:''}
+ ${extra?extra.map(url=>`<a class="acl-extra" href="${esc(url)}" target="_blank" rel="noopener">查看合并的同题记录 ↗</a>`).join(''):''}
  <a class="primary" rel="noopener" target="_blank" href="${esc(href)}">在 ${origin} 查看原文 ↗</a>`;
  $('sheet').querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>go('teams',{...defaults,author:+b.dataset.person}));
  $('sheet').querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>go('trend',{...defaults,topic:+b.dataset.tag}));

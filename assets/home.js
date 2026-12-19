@@ -8,4 +8,7 @@
             atlasArt(canvas, canvas.dataset.conference, { card: true });
         });
     }
+    if (typeof aclArt === 'function') {
+        aclArt(document.getElementById('aclArt'), 'acl', { card: true });
+    }
 })();

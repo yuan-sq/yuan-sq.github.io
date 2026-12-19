@@ -3,13 +3,14 @@
   'use strict';
   const ML = window.ML = window.ML || {};
   const views = ML.views = ML.views || {};
-  const hues = {icml:'#5bedc3', iclr:'#ff9ac6', neurips:'#82ceff'};
+  const hues = {acl:'#ffb371',icml:'#5bedc3', iclr:'#ff9ac6', neurips:'#82ceff'};
   const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
   const fixed = n => n === 0 ? '0' : n < .01 ? n.toFixed(3) : n.toFixed(2);
   const pct = n => fixed(n)+'%';
   const yearsText = yrs => yrs.length===1 ? yrs[0] : yrs[0]+'–'+yrs[yrs.length-1];
   const point = (key,x,y,r,color) => {
     const attrs = ' fill="'+color+'" stroke="#0d1727" stroke-width="1.1"';
+    if (key==='acl') return '<path d="M'+x+' '+(y-1.42*r)+'l'+(1.35*r)+' '+(2.32*r)+'h'+(-2.70*r)+'Z"'+attrs+'/>';
     if (key==='iclr') return '<path d="M'+x+' '+(y-r*1.24)+'l'+(r*1.24)+' '+(r*1.24)+' -'+(r*1.24)+' '+(r*1.24)+' -'+(r*1.24)+' -'+(r*1.24)+'Z"'+attrs+'/>';
     if (key==='neurips') return '<rect x="'+(x-r*.9)+'" y="'+(y-r*.9)+'" width="'+r*1.8+'" height="'+r*1.8+'" rx=".7"'+attrs+'/>';
     return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+attrs+'/>';
@@ -28,12 +29,13 @@
     const sources = (M.compare || []).map(v => ({
       ...v, byYear:new Map(v.rows.filter(r=>r[1]>0).map(r=>[r[0],r]))
     }));
-    const common = sources.length===3 ? sources[0].rows.map(r=>r[0]).filter(y=>sources.every(v=>v.byYear.has(y))) : [];
+    const label=sources.length===4?'四会':'三会';
+    const common = sources.length>=3 ? sources[0].rows.map(r=>r[0]).filter(y=>sources.every(v=>v.byYear.has(y))) : [];
     const years = common.filter(y=>y>=S.lo && y<=S.hi);
     if (!years.length) {
-      el.innerHTML='<div class="mxc panel mxc-empty"><h3>这一时段缺少三会共同记录</h3>'+
-        (common.length ? '<p>三会共同收录的年份为 '+yearsText(common)+'。未收录年份不能按零篇处理。</p>'+
-          '<button type="button">查看 '+yearsText(common)+' 年</button>' : '<p>未能读取三会汇总数据。</p>')+'</div>';
+      el.innerHTML='<div class="mxc panel mxc-empty"><h3>这一时段缺少'+label+'共同记录</h3>'+
+        (common.length ? '<p>'+label+'共同收录的年份为 '+yearsText(common)+'。未收录年份不能按零篇处理。</p>'+
+          '<button type="button">查看 '+yearsText(common)+' 年</button>' : '<p>未能读取'+label+'汇总数据。</p>')+'</div>';
       const reset=el.querySelector('.mxc-empty button');
       if (reset) reset.onclick=()=>M.pick({lo:common[0],hi:common[common.length-1]});
       return;
@@ -66,6 +68,7 @@
       '<p class="mxc-note">'+(S.topic==null?'未选主题时展示「'+name+'」。':'')+
       (restricted?'仅比较共同收录的 '+span+' 年。':'')+
       (single?'':'点击图中年份锁定对照。')+
+      (D.key==='acl'?'四会统一使用 ACL 题名词表。':'')+
       '占比为题名命中篇数除以该会当年收录总数。'+(last>=2022?'本库 NeurIPS 自 2022 年起含数据集与基准赛道。':'')+'</p></section>'+
       '<section class="panel mxc-detail"></section></div>'+
       '<section class="panel mxc-bottom"></section></div>';
@@ -81,7 +84,7 @@
       const peak=Math.max(...vals.flat()), step=stepFor(peak,state.share);
       const intervals=Math.max(3,Math.ceil(peak/step)), limit=intervals*step;
       const left=width<400 && step>=.1 ? 44 : 52, right=width-20, span=right-left, top=15, floor=height-31;
-      const x=i=>single ? left+span*(i+.5)/3 : left+span*i/(years.length-1);
+      const x=i=>single ? left+span*(i+.5)/sources.length : left+span*i/(years.length-1);
       const y=n=>floor-(floor-top)*n/limit;
       const grid=[], paths=[];
       for(let i=0;i<=intervals;i++){
@@ -111,7 +114,7 @@
         });
       }
       geometry={x,y,left,span,floor,top,vals,width};
-      chart.innerHTML='<svg role="img" viewBox="0 0 '+width+' '+height+'" aria-label="'+name+'，'+yearsText(years)+' 年三会'+
+      chart.innerHTML='<svg role="img" viewBox="0 0 '+width+' '+height+'" aria-label="'+name+'，'+yearsText(years)+' 年'+label+
         (state.share?'占比':'篇数')+(single?'柱状图':'折线图')+'">'+grid.join('')+paths.join('')+'<g class="mxc-guide"></g></svg>';
       chart.classList.toggle('mxc-single',single);
       guide(previewYear ?? state.year);
@@ -123,7 +126,7 @@
         sources.map((v,j)=>point(v.key,xx,y(vals[j][i]),5.6,hues[v.key])).join('');
     }
     function read(year) {
-      const list=rank(year,t), high=list[0], low=list[2], diff=high.value-low.value;
+      const list=rank(year,t), high=list[0], low=list.at(-1), diff=high.value-low.value;
       const note=state.share?'占比':'篇数';
       const anySmall=list.some(d=>d.total<100);
       const other=v=>state.share?v.n:v.share;
@@ -138,25 +141,26 @@
           '<div class="mxc-values"><span>'+f(v.n)+' / '+f(v.total)+' 篇'+(state.share?'':' · '+pct(v.share))+'</span>'+
           (v.n?'<span>查论文 ↗</span>':'<span>无命中</span>')+'</div></div>';
         const attrs='class="mxc-row" style="--mxc-c:'+hues[v.key]+'" aria-label="'+title+(v.n?'，查看论文':'')+'"';
+        if (v.n && M.compareEvidence && v.key!==D.key) return '<button type="button" '+attrs+' data-venue-id="'+v.key+'" data-compare-year="'+year+'" data-matches="'+v.n+'">'+markup+'</button>';
         return v.n ? '<a '+attrs+' href="'+paperLink(v,year)+'">'+markup+'</a>' : '<div '+attrs+'>'+markup+'</div>';
       });
       detail.innerHTML='<div class="mxc-heading"><h3>'+year+' 年 · '+note+'排名</h3><small>命中 / 收录</small></div>'+
         '<div class="mxc-rows">'+rows.join('')+'</div>'+
-        '<p class="mxc-summary">'+(!diff?'三会'+note+'相同。':'最高与最低相差 <strong>'+gapText(diff)+'</strong>。')+
+        '<p class="mxc-summary">'+(!diff?label+note+'相同。':'最高与最低相差 <strong>'+gapText(diff)+'</strong>。')+
         (flip?'<br>'+esc(rawTop[0].name)+' 的'+(state.share?'篇数最多。':'占比最高。'):'')+
         (anySmall?'<br>部分会议不足百篇，占比易受少量论文影响。':'')+'</p>';
       const ranked=D.topics.map((topic,i)=>{
         const vs=rank(year,i);
-        return {i,label:topic.name,lead:vs[0],other:vs[1],diff:vs[0].value-vs[2].value};
+        return {i,label:topic.name,lead:vs[0],other:vs[1],diff:vs[0].value-vs.at(-1).value};
       }).filter(d=>d.diff>0).sort((a,b)=>b.diff-a.diff||a.i-b.i).slice(0,4);
-      bottom.innerHTML='<div class="mxc-heading"><h3>'+year+' 年 · 三会'+note+'差距最大的主题</h3>'+
+      bottom.innerHTML='<div class="mxc-heading"><h3>'+year+' 年 · '+label+note+'差距最大的主题</h3>'+
         '<small>点选主题查看历年走势</small></div>'+
         (ranked.length ? '<div class="mxc-choices">'+ranked.map(d=>{
           const top=d.lead.value===d.other.value?'并列最高':esc(d.lead.name)+' 最高';
           return '<button type="button" data-mxc-topic="'+d.i+'" aria-pressed="'+(d.i===t)+'">'+
             '<b>'+esc(d.label)+'</b><span>'+gapText(d.diff)+'</span>'+
             '<small style="--mxc-c:'+hues[d.lead.key]+'">'+top+'</small></button>';
-        }).join('')+'</div>':'<p class="mxc-note">这一年各主题在三会的'+note+'均相同。</p>');
+        }).join('')+'</div>':'<p class="mxc-note">这一年各主题在'+label+'的'+note+'均相同。</p>');
     }
     function focusYear(year,preview=false) {
       if (preview && previewYear===year) return;
@@ -178,6 +182,10 @@
       focusYear(state.year);
     }
     modes.forEach(b=>b.onclick=()=>setUnit(b.dataset.mxcUnit==='share'));
+    if (M.compareEvidence) detail.onclick=e=>{
+      const b=e.target.closest('[data-venue-id]');
+      if(b)M.compareEvidence(sources.find(v=>v.key===b.dataset.venueId),+b.dataset.compareYear,t,+b.dataset.matches);
+    };
     bottom.onclick=e=>{
       const button=e.target.closest('button[data-mxc-topic]');
       if (button) M.pick({topic:+button.dataset.mxcTopic});
