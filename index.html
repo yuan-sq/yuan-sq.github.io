@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>袁晟棋的个人主页</title>
     <meta name="author" content="袁晟棋">
-    <meta name="description" content="袁晟棋的个人主页，收录可视化与计算机视觉论文图谱和课程笔记。">
+    <meta name="description" content="袁晟棋的个人主页，收录可视化、计算机视觉、ICML、ICLR 和 NeurIPS 论文图谱及课程笔记。">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <!-- Homepage adapted from https://github.com/jonbarron/jonbarron.github.io (f3bcbc2f). -->
@@ -27,7 +27,8 @@
     </script>
     <script src="cv/lens.js?v=728af12b21" defer></script>
     <script src="assets/cover.js?v=5b8406870f" defer></script>
-    <script src="assets/home.js?v=f11c98ea34" defer></script>
+    <script src="ml-atlas/art.js?v=f9a8e2de26" defer></script>
+    <script src="assets/home.js?v=2ccf6e4dae" defer></script>
   </head>
 
   <body id="page-top">
@@ -78,6 +79,66 @@
                 <a href="cv/#teams">学者与社群</a>
               </nav>
               <p class="paper-desc">通过语义地图和年度趋势，比较三大计算机视觉会议中的研究方向。2024 年，视觉语言方向的论文数首次超过视频动作识别方向，分别为 341 篇和 224 篇。</p>
+            </div>
+          </article>
+
+          <article class="paper">
+            <div class="paper-media">
+              <a class="one" href="icml/" aria-label="打开 ICML 论文图谱">
+                <canvas id="icmlArt" data-conference="icml" aria-hidden="true"></canvas>
+              </a>
+            </div>
+            <div class="paper-info">
+              <h3><a href="icml/" class="papertitle">ICML · 国际机器学习大会论文图谱</a></h3>
+              <div class="paper-venue">2013—2025 年，14,284 篇论文，26 组主题词</div>
+              <nav class="paper-links" aria-label="ICML 论文图谱入口">
+                <a href="icml/">项目主页</a> /
+                <a href="icml/#trend?topic=1">主题演化</a> /
+                <a href="icml/#cohorts">作者回访</a> /
+                <a href="icml/#compare">三会对照</a> /
+                <a href="icml/#cases">研究发现</a>
+              </nav>
+              <p class="paper-desc">2024 和 2025 年，标题含强化学习相关词的论文都是 182 篇。随着大会收录量增加，这类论文的占比从 6.97% 降到 5.46%。</p>
+            </div>
+          </article>
+
+          <article class="paper">
+            <div class="paper-media">
+              <a class="one" href="iclr/" aria-label="打开 ICLR 论文图谱">
+                <canvas id="iclrArt" data-conference="iclr" aria-hidden="true"></canvas>
+              </a>
+            </div>
+            <div class="paper-info">
+              <h3><a href="iclr/" class="papertitle">ICLR · 国际学习表征会议论文图谱</a></h3>
+              <div class="paper-venue">2013—2025 年，11,381 篇论文，26 组主题词</div>
+              <nav class="paper-links" aria-label="ICLR 论文图谱入口">
+                <a href="iclr/">项目主页</a> /
+                <a href="iclr/#trend?topic=2">主题演化</a> /
+                <a href="iclr/#tracks">展示类型</a> /
+                <a href="iclr/#compare">三会对照</a> /
+                <a href="iclr/#cases">研究发现</a>
+              </nav>
+              <p class="paper-desc">2022 年，标题提及扩散模型的论文有 16 篇，少于生成对抗网络的 20 篇。一年后，两者分别变为 53 篇和 8 篇。</p>
+            </div>
+          </article>
+
+          <article class="paper">
+            <div class="paper-media">
+              <a class="one" href="neurips/" aria-label="打开 NeurIPS 论文图谱">
+                <canvas id="neuripsArt" data-conference="neurips" aria-hidden="true"></canvas>
+              </a>
+            </div>
+            <div class="paper-info">
+              <h3><a href="neurips/" class="papertitle">NeurIPS · 神经信息处理系统大会论文图谱</a></h3>
+              <div class="paper-venue">1987—2025 年，30,603 篇论文，26 组主题词</div>
+              <nav class="paper-links" aria-label="NeurIPS 论文图谱入口">
+                <a href="neurips/">项目主页</a> /
+                <a href="neurips/#trend?topic=23">主题演化</a> /
+                <a href="neurips/#tracks">论文赛道</a> /
+                <a href="neurips/#compare">三会对照</a> /
+                <a href="neurips/#cases">研究发现</a>
+              </nav>
+              <p class="paper-desc">从 2024 年到 2025 年，标题提及评测与基准的论文从 432 篇增至 440 篇，但占比从 9.61% 降到 7.56%。可按赛道查看各类论文的分布。</p>
             </div>
           </article>
         </div>

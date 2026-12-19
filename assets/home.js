@@ -3,4 +3,9 @@
     const cv = document.getElementById('cvArt');
     if (typeof cvLens === 'function') cvLens(cv);
     if (typeof renderVisCover === 'function') renderVisCover(vis);
+    if (typeof atlasArt === 'function') {
+        document.querySelectorAll('[data-conference]').forEach(canvas => {
+            atlasArt(canvas, canvas.dataset.conference, { card: true });
+        });
+    }
 })();
