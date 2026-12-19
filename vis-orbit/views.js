@@ -106,7 +106,7 @@ function stories(){
  [['原始网络',91.42,100],['移除桥梁论文',91.18,100],['随机移除均值',91.33,100]],
  [['2011–15 · 全部年差',759,4443],['2021–25 · 全部年差',2083,6991],['2011–15 · 限 14 年',443,4127],['2021–25 · 限 14 年',1332,6240]]
  ][k],max=k===3?1:Math.max(...cells.map(x=>x[1]/x[2]));
- $('app').innerHTML='<section class="page cases"><div class="heading"><div><div class="eyebrow">Research notes</div><h1>研究发现</h1></div><div class="switch">'+studies.map(([n],i)=>actions('study',n,k===i?'active':'',i)).join('')+'</div></div><div class="article"><article><h2>'+title+'</h2><p>'+p+'</p><h3>复核步骤</h3><p>'+path+'</p><div class="actions">'+actions('verify','逐步复核','primary')+actions('evidence','保存摘要图','outline')+'</div></article><figure class="pane"><h3>'+['主题占同期论文的比例','跨社群合著比例 · 1990–2025','语言模型引用交互评估（正向）及反向 · 2021–2025','最大弱连通分量占比 · 移除 50 篇','相隔至少 10 年的引用占比'][k]+'</h3>'+cells.map(([label,n,d],j)=>'<div class="casebar"><div class="row"><span>'+label+'</span><span>'+(k===3?'':n+' / '+d+'　　 ')+pct(n,d,2)+'</span></div><i style="width:'+100*n/d/max+'%;background:'+(j%2?'var(--rose)':'var(--mint)')+'"></i></div>').join('')+'<p class="mini">'+note+'</p></figure></div></section>';
+ $('app').innerHTML='<section class="page cases"><div class="heading"><div><div class="eyebrow">Research notes</div><h1>研究发现</h1></div><div class="switch">'+studies.map(([n],i)=>actions('study',n,k===i?'active':'',i)).join('')+'</div></div><div class="article"><article><h2>'+title+'</h2><p>'+p+'</p><h3>复核步骤</h3><p>'+path+'</p><div class="actions">'+actions('verify','逐步复核','primary')+actions('booklet','查看证据册','outline')+actions('evidence','保存摘要图','link')+'</div></article><figure class="pane"><h3>'+['主题占同期论文的比例','跨社群合著比例 · 1990–2025','语言模型引用交互评估（正向）及反向 · 2021–2025','最大弱连通分量占比 · 移除 50 篇','相隔至少 10 年的引用占比'][k]+'</h3>'+cells.map(([label,n,d],j)=>'<div class="casebar"><div class="row"><span>'+label+'</span><span>'+(k===3?'':n+' / '+d+'　　 ')+pct(n,d,2)+'</span></div><i style="width:'+100*n/d/max+'%;background:'+(j%2?'var(--rose)':'var(--mint)')+'"></i></div>').join('')+'<p class="mini">'+note+'</p></figure></div></section>';
  document.querySelector('[data-go=evidence]').onclick=()=>saveCase(k,cells)
 }
 function saveCase(k,cells){
@@ -163,6 +163,7 @@ function act(a,v,x,el){
   panel('<div class="eyebrow">Citation paths</div><h2>'+short(t)+' 引用 '+short(b)+'</h2><p>'+years()+' · '+(S.both?'双端同期':'按施引年份')+' · '+pairs.length+' 条，来自 '+new Set(pairs.map(e=>e[0])).size+' 篇论文。其中 '+pairs.filter(e=>P[e[1]][1]<S.lo).length+' 条指向 '+S.lo+' 年以前的论文。</p>'+pairs.map(([i,j])=>'<div class="pairrow"><small>施引　'+P[i][1]+'</small>'+actions('paper',esc(P[i][0]),'citeTitle',i)+'<small>被引　'+P[j][1]+'</small>'+actions('paper',esc(P[j][0]),'citeTitle',j)+'</div>').join(''));break}
  case 'study':return go('cases',{story:x});
  case 'verify':return playStep(S.story,0);
+ case 'booklet':return openBooklet(S.story);
  case 'follow':return playStep(S.story,x);
  case 'ageEvidence':return ageEvidence(x);
  case 'ageWindow':return go('age',{same:!!x,ageCut:x?Math.min(S.ageCut,10):S.ageCut});

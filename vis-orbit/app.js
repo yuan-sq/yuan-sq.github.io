@@ -44,7 +44,7 @@ function go(r,patch={},push=true){
  route=r;
  if(location.hash!==url())history[push?'pushState':'replaceState'](null,'',url());
  drawNavigation();
- if(route==='home')home();else render()
+ if(route==='home'){homeYear=S.hi;home()}else render()
 }
 function readURL(){
  const [r,q]=location.hash.slice(1).split('?');S={...defaults};implicitCite=false;

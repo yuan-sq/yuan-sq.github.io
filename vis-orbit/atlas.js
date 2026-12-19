@@ -68,7 +68,7 @@ function stepForKey(key){
 }
 function pageBy(dx){
  const r=order[(order.indexOf(route)+dx+order.length)%order.length];
- go(r,route==='home'&&dx>0&&homeYear<2025?{hi:homeYear,lo:Math.min(S.lo,homeYear)}:{})
+ go(r,route==='home'?{hi:homeYear,lo:Math.min(S.lo,homeYear)}:{})
 }
 function teamCompare(){
  const first=S.c??2,second=S.peer,scope=ids.filter(i=>valid(i)&&yearOK(i)&&matches(i));

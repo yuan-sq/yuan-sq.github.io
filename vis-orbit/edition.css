@@ -98,3 +98,15 @@ body:not(.reading) #universe{height:100svh;background:radial-gradient(ellipse at
  .page,.article,.pane{break-inside:avoid}
  @page{size:A4 landscape;margin:9mm}
 }
+#drawer:has(#bookGrid){width:min(1240px,97vw)}
+#drawer:has(#bookGrid) #inside{padding-top:44px}
+.bookButtons{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+#bookStatus{font-size:14px;color:#98daf2}
+#bookGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px 20px}
+#bookGrid figure{margin:0;min-width:0}
+#bookGrid figcaption{margin:0 0 10px;font-size:15px;color:#d3d3fa}
+#bookGrid img{width:100%;border-radius:14px;display:block;border:1px solid #bbaaff33}
+#bookGrid a:hover img{border-color:#90cdf4}
+.reading .cases .article .actions{column-gap:16px;row-gap:10px}
+.reading .cases .article .actions button{font-size:15px}
+.reading .cases .actions .primary{padding:13px 24px}
