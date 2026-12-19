@@ -109,10 +109,10 @@ function citeView(){
   textAt(350,y+sign*41+3,n+' 条 · '+pct(n,d,2),col,'middle',20)+'</g>'
  };
  let art='<circle cx="136" cy="185" r="43" fill="#15172b" stroke="'+color(a)+'"/><circle cx="564" cy="185" r="43" fill="#15172b" stroke="'+color(b)+'"/>'+textAt(136,191,short(a),color(a),'middle',16)+textAt(564,191,short(b),color(b),'middle',16);
- 
+
  $('scene').innerHTML='<div class="citeLayout"><div class="pane"><div class="row"><h2>引用时间范围</h2><div class="switch">'+actions('both','按施引年份',S.both?'':'active','0')+actions('both','双端同期',S.both?'active':'','1')+'</div></div>'+
  '<div class="pair">'+topicSelect('t',a)+'<span>与</span>'+topicSelect('b',b)+'</div><div class="chartScroll">'+svg(700,370,flow(left.length,ab.length,a,70,false)+flow(right.length,ba.length,b,300,true)+art,'flows')+'</div>'+
- '<p class="mini">箭头从施引方指向被引方。线宽随条数平方根增大。比例分母分别为两个方向的全部库内引文（'+ab.length+'、'+ba.length+' 条），含未归类主题。点击弧线查看每一对论文。</p></div></div>'
+ '<p class="mini">箭头从施引方指向被引方。线宽随条数平方根增大。比例分母分别为两个方向的全部库内引文（'+ab.length+'、'+ba.length+' 条），含未归类主题。点击弧线查看引用记录。</p></div></div>'
 }
 const studies=[
  ['新旧主题','体渲染与语言模型的份额发生逆转','2016–2020 年，体渲染有 31 篇，语言模型与自然语言接口有 5 篇。随后五年，两者的发文次序反转。','限定 2016–2020 年，分别点选两个主题记录占比。将年份改为 2021–2025，再做一次比较。','每期分母包含全部论文。这里的语言模型主题也涵盖早期自然语言接口。','topics',{t:23,lo:2021}],
@@ -175,7 +175,7 @@ function act(a,v,x,el){
  case 'groupCell':{let [c,t]=v.split(',').map(Number);return go('library',{c,t})}
  case 'adjacent':{let [side,pid]=v.split(',');let incoming=side==='before';return showList(E.filter(e=>e[incoming?1:0]===+pid).map(e=>e[incoming?0:1]),incoming?'引用它的论文':'它引用的论文',esc(P[+pid][0]))}
  case 'inspectTeam':{let [c,m]=v.split('-').map(Number);return showList(ids.filter(i=>valid(i)&&yearOK(i)&&matches(i)&&(m?T.membership:T.participants)[i].includes(c)&&T.participants[i].length>1),'C'+c+' · 跨社群合著',years(),true)}
- 
+
  case 'cluster':return showList(EXTRA.clusters[v],v,'分期聚类 · 簇内全部论文',true);
  case 'matrix':case 'bridges':return go(a);
  case 'remove':return go('removal');
