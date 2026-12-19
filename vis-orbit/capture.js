@@ -29,7 +29,9 @@ function preparePicture(source){
   root.style.cssText='background:#070912;color:#f5f6ff;font-family:'+bodyStyle.fontFamily+';font-size:16px;line-height:1.6;width:'+width+'px;';
   root.append(style,clone);
   const xml=new XMLSerializer().serializeToString(root);
-  const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>';
+  // The outer SVG only transports HTML. Keep icon rules from propagating
+  // a white stroke to labels and transparent hit targets inside chart SVGs.
+  const markup='<svg style="stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;fill:black" xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>';
   return {width,height,markup,bookmark,pageTitle,section,path,step:S.step,story:S.story}
 }
 async function paintPicture({width,height,markup,bookmark,pageTitle,path,story},quality=2){
