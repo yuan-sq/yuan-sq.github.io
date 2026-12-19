@@ -152,6 +152,6 @@ function removalPage() {
     for(const b of budgets) d+=textAt(x(b),316,b+' 篇',b===k?'#fff':'#adb5cf','middle',15);
     $('kb-experiment').innerHTML=svg(576,330,d);
   }
-  for(const b of buttons)b.onclick=()=>show(+b.dataset.kbudget);
-  show(50);
+  for(const b of buttons)b.onclick=()=>go(route,{budget:+b.dataset.kbudget});
+  show(S.budget);
 }

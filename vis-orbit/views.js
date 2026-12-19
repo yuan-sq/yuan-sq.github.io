@@ -1,7 +1,7 @@
 function options(keys,chosen,fn){return keys.map(k=>'<option value="'+k+'" '+(k===chosen?'selected':'')+'>'+esc(fn(k))+'</option>').join('')}
 function topicSelect(k,t,all=false){return '<select aria-label="'+(k==='b'?'对照主题':'研究主题')+'" data-key="'+k+'">'+(all?'<option value="">全部主题</option>':'')+options(Object.keys(L).map(Number),t,topicName)+'</select>'}
 function toolbar(){
- if(['method','fusion','bursts','removal'].includes(route))return '';
+ if(['method','fusion','bursts','removal','similarity','macro','awards','drift','words','tju','diversity'].includes(route))return '';
  const theme=route==='cite'?'':topicSelect('t',S.t,true);
  const community=route==='compare'?'':actions('pickTeam',S.c===null?'全部社群 ▾':'C'+S.c+' · '+(S.major?'主要归属':'参与署名')+' ▾','filter');
  return '<div class="bar">'+actions('range',years()+' ▾','filter')+theme+community+
@@ -12,8 +12,9 @@ function render(){
  if(route==='cases')return stories();
  const [title,en]=chapters[route];
  $('app').innerHTML='<section class="page"><div class="heading"><div><div class="eyebrow">'+en+'</div><h1>'+title+'</h1></div>'+toolbar()+'</div><div id="scene"></div></section>';
- const pages={semantic:semanticPage,topics:topicsView,fusion:fusionPage,bursts:burstPage,teams:teamsView,compare:teamCompare,teammap:communityMatrix,cite:citeView,matrix:matrixPage,bridges:bridgePage,neighbors:neighborView,removal:removalPage,library:libraryView,method:about};
+ const pages={words:wordsPage,drift:driftPage,macro:macroPage,awards:awardPage,tju:tjuPage,diversity:diversityPage,age:agePage,similarity:similarityPage,semantic:semanticPage,topics:topicsView,fusion:fusionPage,bursts:burstPage,teams:teamsView,compare:teamCompare,teammap:communityMatrix,cite:citeView,matrix:matrixPage,bridges:bridgePage,neighbors:neighborView,removal:removalPage,library:libraryView,method:about};
  pages[route]();
+ if(S.step>=0)showTrail();
  document.querySelectorAll('[data-tip]').forEach(el=>{el.onpointermove=e=>tooltip(e,esc(el.dataset.tip));el.onpointerleave=hideTip});
  document.querySelectorAll('svg [data-go]').forEach(el=>{el.setAttribute('tabindex',0);el.setAttribute('role','button');el.setAttribute('aria-label',el.dataset.tip||el.textContent);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}})
 }
@@ -60,41 +61,16 @@ function topicsView(){
  $('scene').innerHTML='<div class="layout"><div class="pane mainplot"><div class="row"><h2>主题流</h2><div class="switch">'+actions('share','年度占比',S.share?'active':'','1')+actions('share','篇数',S.share?'':'active','0')+'</div></div>'+
  '<p class="summary"><strong>'+fmt(list.length)+'</strong> 篇　'+(S.t!==null?topicName(S.t)+' · 占所选范围 '+pct(list.length,total.length,2):years()+' · '+(S.cohort?'课程共有集':'完整语料'))+'</p><div class="legends">'+trend.legend+'</div><div class="chartScroll">'+trend.chart+'</div>'+
  '<p class="mini">横向拖选年份，点击色带聚焦主题。带宽表示'+(S.share?'该年全部入选论文中的占比':'论文数')+'，仅绘制图例中的主题。</p></div>'+
- '<div class="stack"><div class="pane"><div class="row"><h3>合作社群</h3></div>'+network(list,true)+'<p class="mini">节点大小表示参与篇数，连线表示共同署名。</p></div><div class="pane"><div class="row"><h3>跨主题引用去向</h3></div><div class="rank">'+bars(rank,'target',' 条')+'</div><p class="mini">'+(S.t===null?'点击查看最大施引来源':'按已归类的被引主题计数')+' · '+(S.both?'双端同期':'施引方在窗口内')+'</p></div></div></div>';
+ '<div class="stack"><div class="pane"><div class="row"><h3>合作社群</h3></div>'+constellation(list,true)+'<p class="mini">节点大小表示参与篇数，连线表示共同署名。</p></div><div class="pane"><div class="row"><h3>跨主题引用去向</h3></div><div class="rank">'+bars(rank,'target',' 条')+'</div><p class="mini">'+(S.t===null?'点击查看最大施引来源':'按已归类的被引主题计数')+' · '+(S.both?'双端同期':'施引方在窗口内')+'</p></div></div></div>';
  attachBrush(trend)
 }
 function bars(entries,action,unit=' 篇'){
  return entries.map(([t,n])=>actions(action,'<span>'+short(t)+'</span><i><b style="width:'+n/entries[0][1]*100+'%;background:'+color(t)+'"></b></i><span>'+n+unit+'</span>','barrow',t)).join('')||'<p class="empty">当前范围没有匹配记录，试试扩大年份范围。</p>'
 }
-function network(list,mini=false){
- let counts=countBy(list.flatMap(i=>T.participants[i]),x=>x),links={};
- for(const i of list){const m=T.participants[i];for(const a of m)for(const b of m)if(a<b){let key=a+'-'+b;links[key]=(links[key]||0)+1}}
- const weight=(a,b)=>links[Math.min(a,b)+'-'+Math.max(a,b)]||0;
- if(!counts.length)return '<p class="empty">没有可用的社群信息。</p>';
- const root=S.c??counts[0][0],get=new Map(counts),topicMap=new Map();
- for(const i of list)if(P[i][2]>=0)for(const c of T.participants[i]){if(!topicMap.has(c))topicMap.set(c,[]);topicMap.get(c).push(P[i][2])}
- const around=counts.filter(([c])=>c!==root).sort(([a,n],[b,m])=>weight(root,b)-weight(root,a)||m-n);
- const nodes=[root,...around.slice(0,mini?6:15).map(a=>a[0])];
- const w=mini?420:720,h=mini?180:442;
- let defs='',lines='',dots='';
- const pos=nodes.map((c,i)=>{
-   let n=get.get(c)||0,r=(mini?5:9)+(mini?14:21)*Math.sqrt(n/counts[0][1]),ring=i<=6?0:1,angle=ring?(i-7)*2*Math.PI/9+.24:(i-1)*2*Math.PI/6+.13;
-   return [w/2+(i?Math.cos(angle)*(mini?148:ring?290:148):0),h/2+(i?Math.sin(angle)*(mini?68:ring?182:99):0),r]
- });
- nodes.forEach((c,i)=>{
-   const [x,y,r]=pos[i],n=get.get(c)||0,dominant=countBy(topicMap.get(c)||[],t=>t)[0]?.[0]??-1,co=color(dominant);
-   nodes.slice(0,i).forEach((b,j)=>{const k=weight(c,b);if(!k)return;
-    let [u,v]=pos[j];lines+='<path d="M'+x+' '+y+' Q'+((u+x)/2+.13*(v-y))+' '+((v+y)/2-.13*(u-x))+' '+u+' '+v+'" stroke="'+(j?'#718ac3':'#bca9ff')+'" opacity="'+(j?.46:.8)+'" stroke-width="'+Math.min(8,.7+Math.sqrt(k)*.72)+'" fill="none" data-tip="C'+c+' 与 C'+b+' 共同署名 '+k+' 篇"/>'
-   });
-   defs+='<radialGradient id="dot'+i+'" cx=".34" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".4" stop-color="'+co+'"/><stop offset="1" stop-color="'+co+'" stop-opacity=".36"/></radialGradient>';
-   dots+='<g data-go="community" data-id="'+c+'" data-tip="C'+c+' · '+esc(T.teams[c].authors[0])+' · '+short(dominant)+' · 参与 '+n+' 篇"><circle cx="'+x+'" cy="'+y+'" r="'+(r+6)+'" stroke="'+co+'" fill="'+co+'" stroke-opacity=".43" fill-opacity=".08"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#dot'+i+')"/>'+textAt(x,y+(y>h*.76?-r-11:r+21),'C'+c,'#ecedff','middle',mini?14:16)+'</g>'
- });
- return svg(w,h,'<defs>'+defs+'</defs>'+lines+dots,mini?'miniNet':'net')
-}
 function teamsView(){
  const list=selected(),rank=countBy(list.flatMap(i=>T.participants[i]),x=>x),c=S.c??rank[0]?.[0]??2,team=T.teams[c];
  const own=list.filter(i=>teamsOf(i).includes(c)),joint=own.filter(i=>T.participants[i].length>1),stats=countBy(own.filter(i=>P[i][2]>=0),i=>P[i][2]).slice(0,4);
- $('scene').innerHTML='<div class="layout"><div class="pane"><div class="row"><h2>社群合作网络</h2></div><div class="chartScroll">'+network(list)+'</div><p class="mini">围绕 C'+c+' 展开至多 15 个社群。优先展示与中心合作最多的社群，其余按参与篇数补充。颜色代表当前最常见的已分类主题，节点随参与篇数增大，连线越粗，共同署名越多。</p></div>'+
+ $('scene').innerHTML='<div class="layout"><div class="pane"><div class="row"><h2>社群合作网络</h2></div><div class="chartScroll">'+constellation(list)+'</div><p class="mini">围绕 C'+c+' 展开至多 15 个社群。优先展示与中心合作最多的社群，其余按参与篇数补充。颜色代表当前最常见的已分类主题，节点随参与篇数增大，连线越粗，共同署名越多。</p></div>'+
  '<div class="pane profile"><div class="row"><h2>C'+c+' · '+team.size+' 名作者</h2></div><p>'+team.authors.map(esc).join(' · ')+'</p><p class="mini">全期合作网络中 PageRank 靠前的成员</p>'+teamSwitch()+
  '<div class="summary"><strong>'+pct(joint.length,own.length)+'</strong> 跨社群合著</div><p>'+joint.length+' / '+own.length+' 篇有多个社群参与</p><hr><h3>主要研究方向</h3><div class="rank">'+bars(stats,'teamtopic')+'</div><div class="foot">'+actions('joint','核对跨社群合著','link',c)+'</div></div></div>'
 }
@@ -118,7 +94,8 @@ const studies=[
  ['新旧主题','体渲染与语言模型的份额发生逆转','2016–2020 年，体渲染有 31 篇，语言模型与自然语言接口有 5 篇。随后五年，两者的发文次序反转。','限定 2016–2020 年，分别点选两个主题记录占比。将年份改为 2021–2025，再做一次比较。','每期分母包含全部论文。这里的语言模型主题也涵盖早期自然语言接口。','topics',{t:23,lo:2021}],
  ['社群边界','规模相近，跨社群合作差出一倍多','C2 和 C3 分别有 169 和 168 位作者，参与论文数仅差两篇。C2 的论文却更常有其他社群参与。','进入社群对比，选择 C2 和 C3。对照跨社群合著占比，再把参与署名切换成主要归属，观察差距是否保持。','基于全期 Louvain 划分，社群并不等同于实验室。','teams',{c:2}],
  ['引用年代','八成正向引用指向更早的文献','2021–2025 年，语言模型与自然语言接口方向有 76 条引用指向交互评估。其中 62 条引用了 2021 年以前的论文。','固定这两个主题和年份。先按施引年份统计，再切换双端同期。点开弧线检查被引论文年份。','时间窗改变了可见的论文和分母，不能直接用方向差距推断影响力。','cite',{t:23,b:32,lo:2021}],
- ['网络韧性','高分桥梁移除后，大部分论文仍相连','移除排名前 50 的桥梁论文后，最大弱连通分量占比仅比同规模随机移除均值低 0.15 个百分点。','打开移除实验，依次选择 10、25、50 篇，对照最大弱连通分量。','仅展示原实验的随机均值，不据此判断统计显著性。','cite',{t:24}]
+ ['网络韧性','移除高分桥梁后，大部分论文仍相连','移除排名前 50 的桥梁论文后，最大弱连通分量占比仅比同规模随机移除均值低 0.15 个百分点。','打开移除实验，依次选择 10、25、50 篇，对照最大弱连通分量。','仅展示原实验的随机均值，不据此判断统计显著性。','removal',{budget:50}],
+ ['文献年龄','限定相同的回溯年限，较早文献的占比仍上升','引用 10 年以上文献的比例从 17.1% 升至 29.8%。只保留年差在 0–14 年的引用后，两期中相隔 10–14 年的比例仍从 10.7% 升至 21.3%。','比较 2011–2015 和 2021–2025 两期施引论文，先看全部年差，再固定为 0–14 年，核查至少相隔 10 年的引用。','仅比较库内记录。缩短回溯窗口不能消除收录范围或主题构成的差异。','age',{lo:2011,hi:2015}]
 ];
 function stories(){
  const k=S.story,[,title,p,path,note]=studies[k];
@@ -126,9 +103,10 @@ function stories(){
  [['2016–20 · 体渲染',31,642],['2016–20 · 语言模型',5,642],['2021–25 · 体渲染',16,616],['2021–25 · 语言模型',38,616]],
  [['C2 · 参与署名',101,137],['C3 · 参与署名',45,139],['C2 · 主要归属',47,83],['C3 · 主要归属',25,119]],
  [['施引年份 · 正向',76,391],['施引年份 · 反向',6,499],['双端同期 · 正向',14,155],['双端同期 · 反向',4,84]],
- [['原始网络',91.42,100],['移除桥梁论文',91.18,100],['随机移除均值',91.33,100]]
+ [['原始网络',91.42,100],['移除桥梁论文',91.18,100],['随机移除均值',91.33,100]],
+ [['2011–15 · 全部年差',759,4443],['2021–25 · 全部年差',2083,6991],['2011–15 · 限 14 年',443,4127],['2021–25 · 限 14 年',1332,6240]]
  ][k],max=k===3?1:Math.max(...cells.map(x=>x[1]/x[2]));
- $('app').innerHTML='<section class="page cases"><div class="heading"><div><div class="eyebrow">Research notes</div><h1>研究发现</h1></div><div class="switch">'+studies.map(([n],i)=>actions('study',n,k===i?'active':'',i)).join('')+'</div></div><div class="article"><article><h2>'+title+'</h2><p>'+p+'</p><h3>复核步骤</h3><p>'+path+'</p><div class="actions">'+actions('verify','复核数据','primary')+actions('evidence','保存证据图','outline')+'</div></article><figure class="pane"><h3>'+['主题占同期论文的比例','跨社群合著比例 · 1990–2025','语言模型引用交互评估（正向）及反向 · 2021–2025','最大弱连通分量占比 · 移除 50 篇'][k]+'</h3>'+cells.map(([label,n,d],j)=>'<div class="casebar"><div class="row"><span>'+label+'</span><span>'+(k===3?'':n+' / '+d+'　　 ')+pct(n,d,2)+'</span></div><i style="width:'+100*n/d/max+'%;background:'+(j%2?'var(--rose)':'var(--mint)')+'"></i></div>').join('')+'<p class="mini">'+note+'</p></figure></div></section>';
+ $('app').innerHTML='<section class="page cases"><div class="heading"><div><div class="eyebrow">Research notes</div><h1>研究发现</h1></div><div class="switch">'+studies.map(([n],i)=>actions('study',n,k===i?'active':'',i)).join('')+'</div></div><div class="article"><article><h2>'+title+'</h2><p>'+p+'</p><h3>复核步骤</h3><p>'+path+'</p><div class="actions">'+actions('verify','逐步复核','primary')+actions('evidence','保存摘要图','outline')+'</div></article><figure class="pane"><h3>'+['主题占同期论文的比例','跨社群合著比例 · 1990–2025','语言模型引用交互评估（正向）及反向 · 2021–2025','最大弱连通分量占比 · 移除 50 篇','相隔至少 10 年的引用占比'][k]+'</h3>'+cells.map(([label,n,d],j)=>'<div class="casebar"><div class="row"><span>'+label+'</span><span>'+(k===3?'':n+' / '+d+'　　 ')+pct(n,d,2)+'</span></div><i style="width:'+100*n/d/max+'%;background:'+(j%2?'var(--rose)':'var(--mint)')+'"></i></div>').join('')+'<p class="mini">'+note+'</p></figure></div></section>';
  document.querySelector('[data-go=evidence]').onclick=()=>saveCase(k,cells)
 }
 function saveCase(k,cells){
@@ -138,7 +116,7 @@ function saveCase(k,cells){
  label(document.querySelector('.cases figure h3').textContent,45,190,16,'#bdb2ff');
  const max=k===3?1:Math.max(...cells.map(x=>x[1]/x[2]));
  cells.forEach(([s,n,d],i)=>{const y=240+i*53;label(s,45,y,15);label((k===3?'':n+' / '+d+'    ')+pct(n,d,2),665,y,16);c.fillStyle=i%2?'#ffb39f':'#82e7ea';c.fillRect(235,y-11,390*n/d/max,10)});
- label('复核步骤　'+path,45,463,15);label(note,45,500,14,'#acb4ce');label('数据来源　IEEE VIS papers 1990–2025  /  final/output · '+['paper_metrics','community membership','citation_edges','bridge_removal'][k],45,532,13,'#aaaac4');
+ label('复核步骤　'+path,45,463,15);label(note,45,500,14,'#acb4ce');label('数据来源　IEEE VIS papers 1990–2025  /  final/output · '+['paper_metrics','community membership','citation_edges','bridge_removal','citation_edges'][k],45,532,13,'#aaaac4');
  const a=document.createElement('a');a.download='VIS-Atlas-'+(k+1)+'.png';a.href=canvas.toDataURL();a.click()
 }
 function about(){
@@ -147,7 +125,8 @@ function about(){
  ['主题与时间','文本经 Qwen3-Embedding-4B 表征，在 UMAP 十维空间用 HDBSCAN 聚成 33 个主题，1,153 篇未归类。主题流纵向厚度表示数量或年度份额，分母包含未归类论文。主图固定显示所选主题及全期高频主题，跨期候选事件另由分期聚类得到。首页光点按发表年和主题排布，纤维与微尘仅作装饰。'],
  ['合作社群','7,502 位作者，26,411 条不同合作边。使用 Louvain 全期划分的 493 个社群。1 篇无作者信息。网络按参与署名显示，同一篇论文可以连接多个社群。主要归属按署名人数最多的社群确定，平票选较小编号。'],
  ['引用和桥梁','23,713 条有向库内引用。年份与社群筛选默认约束施引论文，双端同期再限制被引年。入度至少为 3 且有跨主题引用比例的候选，原始桥梁分为近似介数百分位、跨主题引用率与同年被引百分位的乘积。详情根据边表重计已分类的引用数，原表有 9 篇候选的比例与重计不一致，榜单保留原始分数。'],
- ['如何复核','在「主题演化」中拖选年份后，合作社群、引用去向和论文清单同步更新。可用左右方向键翻页。跨页保留筛选，融合、突现和移除实验均采用完整语料。若未指定施引主题，引用页默认从语言模型与自然语言接口开始。复制当前网址可恢复筛选条件。研究发现使用独立的固定对照条件。'],
+ ['扩展分析','关键词共现以同一论文的标签计数；语义漂移比较连续两年主题中心的距离。作者多样性通过固定论文数检验样本量影响。引用年代以施引年减被引年，语义对照来自全期文本嵌入。获奖比较可排除含 TT 标记的回溯奖项。'],
+ ['如何复核','在「主题演化」中拖选年份后，合作社群、引用去向和论文清单同步更新。四个方向键均可翻页。输入和筛选时保留控件自己的按键；语义图用 Shift 加方向键平移。带筛选栏的页面共享状态，其他页面按所注范围计算。若未指定施引主题，引用页默认从语言模型与自然语言接口开始。复制当前网址可恢复筛选条件。在研究发现中选择逐步复核，每一步可用 S 键保存当前数据、图形与复核地址。'],
  ['与已有系统的对照','原报告以 VitaLITy 的语义检索和 VisPubs 的书目浏览为参照。本系统关注另一项任务：从主题份额定位社群，再沿实际引文核对论文，并比较只限制施引年和限制双方年份时的差异。此处沿用报告中的对比范围。'],
  ['AI 使用说明','AI 协助读取已有分析、编写本网站和数据导出代码、设计交互、计算补充对照与起草发现。主表、原始分析脚本与聚类、社群、桥梁指标来自项目已有成果。组员的设计决策和实际分工需由组员在报告中据实说明。']].map(([q,d],i)=>'<article><h3>'+q+'</h3><p>'+d+'</p></article>').join('')+'</div>'
 }
@@ -183,7 +162,13 @@ function act(a,v,x,el){
   const [t,b]=x?[S.b,S.t]:[S.t,S.b],pairs=edges(t).filter(e=>P[e[1]][2]===b);
   panel('<div class="eyebrow">Citation paths</div><h2>'+short(t)+' 引用 '+short(b)+'</h2><p>'+years()+' · '+(S.both?'双端同期':'按施引年份')+' · '+pairs.length+' 条，来自 '+new Set(pairs.map(e=>e[0])).size+' 篇论文。其中 '+pairs.filter(e=>P[e[1]][1]<S.lo).length+' 条指向 '+S.lo+' 年以前的论文。</p>'+pairs.map(([i,j])=>'<div class="pairrow"><small>施引　'+P[i][1]+'</small>'+actions('paper',esc(P[i][0]),'citeTitle',i)+'<small>被引　'+P[j][1]+'</small>'+actions('paper',esc(P[j][0]),'citeTitle',j)+'</div>').join(''));break}
  case 'study':return go('cases',{story:x});
- case 'verify':{const k=S.story;return go(k===1?'compare':k===3?'removal':studies[k][5],{...defaults,...studies[k][6],story:k})}
+ case 'verify':return playStep(S.story,0);
+ case 'follow':return playStep(S.story,x);
+ case 'ageEvidence':return ageEvidence(x);
+ case 'ageWindow':return go('age',{same:!!x,ageCut:x?Math.min(S.ageCut,10):S.ageCut});
+ case 'ageStudy':return playStep(4,0);
+ case 'simMode':return go('similarity',{sim:x});
+ case 'ageThreshold':return go('age',{ageCut:x});
  case 'csv':{
   const csv='\ufeffSource,Sheet,DOI,Year,InVisPubs\r\n'+P.map((p,i)=>['IEEE VIS papers 1990-2025.xlsx','Main dataset','"'+p[3].replaceAll('"','""')+'"',p[1],shared.has(i)].join(',')).join('\r\n');
   const a=document.createElement('a');a.download='VIS-sources.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);break}

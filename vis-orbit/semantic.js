@@ -15,7 +15,7 @@ function semanticPage() {
         </div>
       </div>
       <div class="sm-stage" id="sm-stage">
-        <canvas id="sm-cloud" tabindex="0" aria-label="论文语义分布。加减号缩放，方向键平移，数字 0 恢复全貌。"></canvas>
+        <canvas id="sm-cloud" tabindex="0" aria-label="论文语义分布。加减号缩放，Shift 加方向键平移，数字 0 恢复全貌。"></canvas>
         <div id="sm-tags"></div>
         ${chosen.length ? '' : '<p class="sm-blank">该范围内无论文，请调整年份或主题。</p>'}
       </div>
@@ -154,6 +154,7 @@ function semanticPage() {
   $('sm-fit').onclick=()=>adjust(w/2,h/2,1);
   canvas.onkeydown=e=>{
     const steps={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};
+    if(steps[e.key]&&!e.shiftKey)return;
     if(!['+','=','-','0',...Object.keys(steps)].includes(e.key))return;
     e.preventDefault();e.stopPropagation();
     adjust(w/2,h/2,e.key==='0'?1:e.key==='-'?zoom/1.4:steps[e.key]?zoom:zoom*1.4,...(steps[e.key]||[]));

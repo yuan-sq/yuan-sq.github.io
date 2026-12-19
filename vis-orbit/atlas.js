@@ -5,48 +5,71 @@ const chapters={
  topics:['主题演化','Topic evolution','topicsView'],
  fusion:['主题融合与分化','Topic transitions','fusionPage'],
  bursts:['关键词突现','Keyword bursts','burstPage'],
+ words:['关键词共现','Keyword constellations','wordsPage'],
+ drift:['主题语义漂移','Semantic drift','driftPage'],
  teams:['合作网络','Co-authorship','teamsView'],
  compare:['社群对比','Community comparison','teamCompare'],
  teammap:['社群主题矩阵','Research profiles','communityMatrix'],
+ tju:['天大研究社群','Tianjin University','tjuPage'],
+ diversity:['作者多样性','Research breadth','diversityPage'],
+ macro:['合作规模','Team size','macroPage'],
  cite:['双向引用','Citation flows','citeView'],
  matrix:['引用矩阵','Citation matrix','matrixPage'],
  bridges:['桥梁论文','Bridge papers','bridgePage'],
  neighbors:['引用邻域','Paper neighborhood','neighborView'],
  removal:['移除实验','Network resilience','removalPage'],
+ age:['引用年代','Citation age','agePage'],
+ similarity:['引用与语义','Text similarity','similarityPage'],
+ awards:['获奖论文','Awarded papers','awardPage'],
  cases:['研究发现','Research notes','stories'],
  library:['论文检索','Paper library','libraryView'],
  method:['数据与方法','Data & methods','about']
 };
 const order=Object.keys(chapters);
-const starts={semantic:'主题',teams:'合作',cite:'引用',cases:'查证'};
+const starts={semantic:'主题与语言',teams:'合作与作者',cite:'引用与知识',awards:'发现与查证'};
+const chapterTones=['#8dcfff','#8aebe4','#bda6ff','#ffb298'];
 function jump(k,caption=chapters[k][0]){
  return '<a aria-label="'+chapters[k][0]+'" data-go="nav" data-id="'+k+'" href="'+url(k)+'" '+(k===route?'aria-current="page" class="active"':'')+'>'+caption+'</a>'
 }
 function chapterList(){
- return order.map((k,i)=>(starts[k]?'<div class="divider"><span>'+starts[k]+'</span></div>':'')+
- jump(k,'<small>'+String(i+1).padStart(2,'0')+'</small>'+chapters[k][0])).join('')
+ let group=-1;
+ return order.map((k,i)=>{
+  if(starts[k])group++;
+  const tint=chapterTones[Math.max(group,0)];
+  return (starts[k]?'<div class="divider" style="--group:'+tint+'"><span>'+starts[k]+'</span></div>':'')+jump(k,'<small style="--group:'+tint+'">'+String(i+1).padStart(2,'0')+'</small>'+chapters[k][0])
+ }).join('')
 }
 function drawNavigation(){
  const onCover=route==='home', i=order.indexOf(route), nav=$('nav'),rail=$('rail');
+ $('mast').hidden=onCover;
  document.body.classList.toggle('reading',!onCover);
  document.title=onCover?'VIS Atlas · 可视化研究图谱':chapters[route][0]+' · VIS Atlas';
  if(onCover){
-  rail.innerHTML='';nav.innerHTML=['home','semantic','topics','teams','cite','cases'].map(k=>jump(k)).join('');return
+  rail.innerHTML='';nav.innerHTML='';return
  }
  const prev=order[i-1],next=order[i+1]||'home';
  nav.innerHTML=jump(prev,'<small>上一页</small><span>'+sections[prev]+'</span>')+
  '<b>'+String(i+1).padStart(2,'0')+' <i>/</i> '+order.length+'</b>'+jump(next,'<span>'+sections[next]+'</span><small>'+(next==='home'?'回首页':'下一页')+'</small>');
  rail.innerHTML=chapterList();
+ $('mast').style.setProperty('--complete',(i+1)/order.length*100+'%');
  const active=rail.querySelector('.active');
  if(active){if(rail.clientHeight>55){
   if(active.offsetTop<rail.scrollTop||active.offsetTop+active.offsetHeight>rail.scrollTop+rail.clientHeight)rail.scrollTop=active.offsetTop-rail.clientHeight*.45
  }else rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2}
 }
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||$('drawer').open||e.target.closest('input,select,textarea,[contenteditable],canvas,[role="slider"]'))return;
- const dx=['ArrowRight','PageDown'].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;
- if(dx){e.preventDefault();go(order[(order.indexOf(route)+dx+order.length)%order.length])}
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||$('drawer').open||e.target.closest('input,select,textarea,[contenteditable],[role="slider"]'))return;
+ if(e.key.toLowerCase()==='s'&&route!=='home'){e.preventDefault();snapshot();return}
+ const dx=stepForKey(e.key);
+ if(dx){e.preventDefault();if(!e.repeat)pageBy(dx)}
 });
+function stepForKey(key){
+ return ['ArrowRight','ArrowDown','PageDown'].includes(key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(key)?-1:0
+}
+function pageBy(dx){
+ const r=order[(order.indexOf(route)+dx+order.length)%order.length];
+ go(r,route==='home'&&dx>0&&homeYear<2025?{hi:homeYear,lo:Math.min(S.lo,homeYear)}:{})
+}
 function teamCompare(){
  const first=S.c??2,second=S.peer,scope=ids.filter(i=>valid(i)&&yearOK(i)&&matches(i));
  const columns=[first,second].map((c,j)=>{

@@ -6,7 +6,7 @@ const fmt=n=>n.toLocaleString('en-US'),pct=(n,d,digits=1)=>d?(100*n/d).toFixed(d
 const abbr=['体育数据','蛋白质','生物信息','神经影像','纤维追踪','张量场','拓扑分析','体渲染','几何处理','地图制图','气象预报','图与网络','仿真参数','流场','地震声学','软件性能','网络安全','社交媒体','文本分析','沉浸式分析','城市轨迹','时间序列','事件序列','语言模型','机器学习','鱼眼导航','树图','颜色感知','高维降维','统计图形','可视分析','感知叙事','交互评估'];
 const short=t=>abbr[t]||topicName(t),color=t=>({[-1]:'#7c859d',7:'#6ed9fe',8:'#6b95ef',13:'#56d5c1',23:'#ffa58d',24:'#f386b1',31:'#d08bf8',32:'#ab9aff',30:'#e8d896',11:'#8ec2ff'}[t]||'hsl('+((t*137+54)%360)+' 70% 72%)');
 const countBy=(arr,fn)=>{const m=new Map;for(let i of arr){let k=fn(i);if(k!=null)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]||a[0]-b[0])};
-const defaults={lo:1990,hi:2025,t:null,c:null,cohort:false,both:false,b:32,share:true,major:false,story:0,peer:3,pid:null};
+const defaults={lo:1990,hi:2025,t:null,c:null,cohort:false,both:false,b:32,share:true,major:false,story:0,peer:3,pid:null,step:-1,budget:50,ageCut:10,same:false,sim:0};
 let implicitCite=false,S={...defaults},route='home',homeYear=2025,drawArt,timer,delay,backList=[];
 const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>', playIcon=icon('<path d="M6 3 20 12 6 21Z"/>'),compass=icon('<circle cx="12" cy="12" r="9.7"/><path d="m16.4 7.6-2.8 6-6 2.8 2.8-6z"/>');
 function tooltip(e,html){const b=$('tip');b.innerHTML=html;b.hidden=false;b.style.left=Math.min(innerWidth-b.offsetWidth-10,e.clientX+16)+'px';b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-10,e.clientY+18))+'px'}
@@ -17,8 +17,8 @@ const years=()=>S.lo+'–'+S.hi, yearOK=i=>P[i][1]>=S.lo&&P[i][1]<=S.hi, valid=i
 const matches=(i,t=S.t)=>t===null||P[i][2]===t, base=()=>ids.filter(i=>valid(i)&&yearOK(i)&&teamOK(i)), selected=()=>base().filter(i=>matches(i));
 const edges=(t=S.t)=>E.filter(([i,j])=>yearOK(i)&&teamOK(i)&&matches(i,t)&&valid(i)&&valid(j)&&(!S.both||yearOK(j)));
 function home(){
- $('app').innerHTML='<section id="universe"><canvas id="silk" aria-label="论文光轨。亮点代表论文，细丝是装饰。悬停亮点可查看题名。"></canvas><div class="intro"><div class="eyebrow">1990 — <span id="heroYear">2025</span></div><h1>IEEE <em>VIS</em></h1><h2>可视化研究图谱</h2><div class="facts"><div><b id="np">4,008</b><span>研究论文</span></div><div><b id="nt">33</b><span>研究主题</span></div><div><b id="ne">23,713</b><span>引用关系</span></div></div><div class="actions">'+actions('start',compass+'探索图谱','primary')+'</div></div><div class="timeline"><button class="play" id="play" aria-label="播放年代演变" data-go="play">'+playIcon+'</button><div class="track" id="track"><div class="rail">'+yrs.map((y,i)=>'<i style="left:'+i/35*100+'%" class="tick '+(i%5===0?'big':'')+'">'+(i%5?'':'<span>'+y+'</span>')+'</i>').join('')+'</div><input type="range" id="time" aria-label="累计至年份" min="1990" max="2025" value="'+homeYear+'"></div><output class="readout" id="now" title="累计至该年">'+homeYear+'</output></div></section>';
- drawArt=orbit();$('time').oninput=e=>{stopPlay();setTime(+e.target.value)};if(homeYear!==2025)setTime(homeYear)
+ $('app').innerHTML='<section id="universe"><canvas id="silk" aria-label="论文光轨。亮点代表论文，细丝是装饰。悬停亮点可查看题名。"></canvas><div class="intro"><div class="eyebrow">1990 — <span id="heroYear">2025</span></div><h1>IEEE <em>VIS</em></h1><h2>可视化研究图谱</h2><div class="facts"><div><b id="np">4,008</b><span>研究论文</span></div><div><b id="nt">33</b><span>研究主题</span></div><div><b id="ne">23,713</b><span>引用关系</span></div></div><div class="actions">'+actions('start',compass+'探索图谱','primary')+'<span class="keyGuide"><kbd>←</kbd><kbd>→</kbd> 方向键翻页</span></div></div><div class="timeline"><button class="play" id="play" aria-label="播放年代演变" data-go="play">'+playIcon+'</button><div class="track" id="track"><div class="rail">'+yrs.map((y,i)=>'<i style="left:'+i/35*100+'%" class="tick '+(i%5===0?'big':'')+'">'+(i%5?'':'<span>'+y+'</span>')+'</i>').join('')+'</div><input type="range" id="time" aria-label="累计至年份" min="1990" max="2025" value="'+homeYear+'"></div><output class="readout" id="now" title="累计至该年">'+homeYear+'</output></div></section>';
+ drawArt=orbit();$('time').onpointerup=e=>e.target.blur();$('time').oninput=e=>{stopPlay();setTime(+e.target.value)};if(homeYear!==2025)setTime(homeYear)
 }
 function setTime(y){
  homeYear=y;$('track').style.setProperty('--x',((y-1990)/35*100)+'%');$('time').value=y;$('now').textContent=y;$('heroYear').textContent=y;
@@ -30,11 +30,13 @@ function play(){if(timer)return stopPlay();if(homeYear===2025)setTime(1990);$('p
 function url(r=route){const q=new URLSearchParams;for(const k of Object.keys(defaults))if(S[k]!==defaults[k]&&!(implicitCite&&k==='t'))q.set(k,+S[k]);return '#'+r+(q.size?'?'+q:'')}
 function go(r,patch={},push=true){
  closePanel();stopPlay();hideTip();
+ if(push&&patch.step===undefined)S.step=-1;
  if(r==='neighbors'&&patch.pid===undefined&&['t','c','lo','hi','cohort'].some(k=>Object.hasOwn(patch,k)))S.pid=null;
  Object.assign(S,patch);
  if(route==='cite'&&r!=='cite'&&implicitCite&&patch.t===undefined)S.t=null;
  if(r!=='cite'||patch.t!==undefined)implicitCite=false;
  if(r==='cite'&&S.t===null)implicitCite=true;
+ if(S.same&&S.ageCut===15)S.ageCut=10;
  if(S.cohort){S.hi=Math.min(S.hi,2024);S.lo=Math.min(S.lo,S.hi)}
  if(r==='cite'){if(S.t===null)S.t=S.b===23?32:23;if(S.b===S.t)S.b=S.t===32?23:32}
  if(r!==route)window.scrollTo(0,0);
@@ -49,7 +51,7 @@ function readURL(){
  for(const [k,v] of new URLSearchParams(q)){
   const x=Number(v);if(!Number.isInteger(x)||!Object.hasOwn(S,k))continue;
   if(typeof S[k]==='boolean')S[k]=!!x;
-  else if((['lo','hi'].includes(k)&&yrs.includes(x))||(['t','b'].includes(k)&&L[x])||(['c','peer'].includes(k)&&T.teams[x])||(k==='pid'&&P[x])||(k==='story'&&x>=0&&x<=3))S[k]=x
+  else if((['lo','hi'].includes(k)&&yrs.includes(x))||(['t','b'].includes(k)&&L[x])||(['c','peer'].includes(k)&&T.teams[x])||(k==='pid'&&P[x])||(k==='story'&&x>=0&&x<=4)||(k==='step'&&x>=0&&x<=3)||(k==='budget'&&[10,25,50].includes(x))||(k==='ageCut'&&[5,10,15].includes(x))||(k==='sim'&&x>=0&&x<=2))S[k]=x
  }
  if(S.lo>S.hi)S.lo=S.hi;go(Object.hasOwn(sections,r)?r:'home',{},false)
 }
@@ -79,6 +81,7 @@ document.addEventListener('click',e=>{
  if(el.tagName==='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
  e.preventDefault();hideTip();
  switch(a){
+ case 'snapshot':return snapshot();
  case 'play':return play();
  case 'menu':return panel('<h2>全部页面</h2><div class="contents">'+chapterList()+'</div>');
  case 'nav':return go(v);

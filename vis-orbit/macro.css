@@ -1,0 +1,42 @@
+.ma-panel{
+  display:grid;
+  grid-template-columns:minmax(0,2.45fr) minmax(240px,1fr);
+  align-items:center;gap:clamp(19px,2.4vw,40px);
+  font-variant-numeric:tabular-nums;
+  background:radial-gradient(ellipse at 8% 34%,#262d5144,transparent 68%),linear-gradient(110deg,#171b31eb,#101426cf);
+}
+.ma-side{min-width:0;border-left:1px solid var(--line);padding-left:clamp(20px,2.2vw,40px)}
+.ma-main{min-width:0}
+.ma-main h2{line-height:1.5}
+.ma-top,.ma-keys,.ma-stat>div{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.ma-top,.ma-main>.ma-keys{margin:16px 0 11px}
+.ma-keys{justify-content:flex-start;gap:10px 18px;font-size:14px;color:#dbe1f7}
+.ma-keys span:before{content:'';display:inline-block;width:10px;height:10px;background:#8ce9ef;margin-right:8px;border-radius:50%;box-shadow:0 0 9px #8ce9ef55}
+.ma-keys span+span:before{background:#ffb19f;box-shadow:0 0 9px #ffb19f44}
+.ma-plot{overflow:auto;scrollbar-width:thin;scrollbar-color:#414664 transparent}
+.ma-plot:focus-visible{outline:1px solid #b6b0ff;border-radius:8px}
+.ma-plot .chart{min-width:545px;max-height:clamp(285px,45svh,520px)}
+.ma-plot [data-ma-index]{cursor:pointer}
+.ma-plot [data-ma-index]:hover{fill:#b7bcff0a}
+.ma-stat{margin:17px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ma-stat strong{font:400 clamp(30px,2.7vw,48px)/1.56 var(--mono);color:var(--series);letter-spacing:-.05em}
+.ma-stat span{display:inline-block;margin-left:14px;color:var(--dim);font-size:14px;white-space:nowrap}
+.ma-stat b{font-weight:400;font-size:15px}
+.ma-panel .mini{line-height:1.75}
+.ma-panel .switch button{padding:5px 11px}
+@media(max-width:1050px){
+  .ma-panel{grid-template-columns:1fr;gap:18px}
+  .ma-side{padding:12px 0 0;border:0;border-top:1px solid var(--line)}
+  .ma-panel .ma-plot .chart{max-height:440px}
+  #ma-detail{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+  #ma-detail h3{grid-column:1/-1;margin-top:2px}
+  .ma-stat{border:0;margin:10px 0 0;padding:0}
+}
+@media(max-width:640px){
+  #ma-detail{gap:0 16px}
+  .ma-stat>div{align-items:start;gap:0;flex-direction:column}
+  .ma-stat .link{padding:4px 0}
+  .ma-stat span{display:block;margin:0}
+  .ma-plot .chart{min-width:460px}
+  .ma-top .switch{margin-top:3px}
+}
