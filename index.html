@@ -1,11 +1,39 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IEEE VIS 文献可视分析</title>
-<link rel="canonical" href="https://yuan-sq.github.io/workbench.html">
-<meta http-equiv="refresh" content="0; url=workbench.html">
+<meta name="theme-color" content="#080b16">
+<title>VIS Atlas · 可视化研究图谱</title>
+<link rel="stylesheet" href="vis-orbit/style.css">
+<link rel="stylesheet" href="vis-orbit/atlas.css">
+<link rel="stylesheet" href="vis-orbit/semantic.css">
+<link rel="stylesheet" href="vis-orbit/language.css">
+<link rel="stylesheet" href="vis-orbit/knowledge.css">
+<link rel="icon" href="vis-orbit/mark.svg">
+<script defer src="vis-orbit/corpus.js"></script>
+<script defer src="vis-orbit/teams.js"></script>
+<script defer src="vis-orbit/shared.js"></script>
+<script defer src="vis-orbit/extra.js"></script>
+<script defer src="vis-orbit/art.js"></script>
+<script defer src="vis-orbit/views.js"></script>
+<script defer src="vis-orbit/atlas.js"></script>
+<script defer src="vis-orbit/semantic.js"></script>
+<script defer src="vis-orbit/language.js"></script>
+<script defer src="vis-orbit/knowledge.js"></script>
+<script defer src="vis-orbit/app.js"></script>
 </head>
-<body><main><a href="workbench.html">进入 IEEE VIS 文献可视分析</a></main></body>
-</html>
+<body>
+<header>
+<a href="#home" data-go="nav" data-id="home" class="brand" aria-label="VIS Atlas 首页"><img src="vis-orbit/mark.svg" alt="">VIS<span>Atlas</span></a>
+<nav id="nav" aria-label="章节"></nav>
+<div class="utilities"><a href="personal.html" class="publicHome" aria-label="个人主页">个人主页</a><button data-go="search" aria-label="检索论文" title="论文检索 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16 22 22"/></svg></button>
+<i></i><button data-go="about" title="数据与方法" aria-label="数据与方法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v6M12 7v1"/></svg><span>关于</span></button>
+<button id="menu" data-go="menu" aria-label="打开导航"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg></button></div>
+</header>
+<aside id="rail" aria-label="全部页面"></aside>
+<main id="app"></main>
+<dialog id="drawer"><button id="close" aria-label="关闭" data-go="close">×</button><section id="inside"></section></dialog>
+<div id="tip" hidden></div>
+<noscript>请启用 JavaScript 以查看交互图谱。</noscript>
+</body></html>
